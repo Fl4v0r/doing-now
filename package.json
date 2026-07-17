@@ -1,0 +1,21 @@
+{
+  "name": "doing-now",
+  "version": "1.0.0",
+  "description": "A tiny always-on-top Electron status widget for showing what you are doing now.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "keywords": [
+    "electron",
+    "desktop-widget",
+    "status"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "electron": "^43.1.0"
+  }
+}

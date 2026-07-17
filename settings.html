@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DoingNow 설정</title>
+    <link rel="stylesheet" href="./settings.css" />
+  </head>
+  <body>
+    <main class="settings-shell">
+      <!-- 설정 창은 일반 창으로 열리고, 여기서 위젯에 표시할 값을 바꿉니다. -->
+      <header>
+        <p class="eyebrow">DoingNow</p>
+        <h1>상태 위젯 설정</h1>
+      </header>
+
+      <!-- submit 이벤트는 settings.js에서 가로채서 JSON 저장으로 연결합니다. -->
+      <form id="settingsForm" class="settings-form">
+        <label>
+          <span>원형 아이콘</span>
+          <input id="emojiInput" name="emoji" maxlength="4" placeholder="📚" />
+        </label>
+
+        <label>
+          <span>현재 하는 일</span>
+          <input id="activityInput" name="activity" maxlength="28" placeholder="자료구조 공부" required />
+        </label>
+
+        <label>
+          <span>한 줄 메모</span>
+          <input id="memoInput" name="memo" maxlength="36" placeholder="오늘은 스택/큐 정리" />
+        </label>
+
+        <!-- 입력 중인 값이 위젯에서 어떻게 보일지 간단히 미리 보여줍니다. -->
+        <div class="preview">
+          <div class="preview-avatar" id="previewEmoji">📚</div>
+          <div>
+            <p id="previewActivity">현재 자료구조 공부하는 중!</p>
+            <small id="previewMemo">오늘은 스택/큐 정리</small>
+          </div>
+        </div>
+
+        <button class="save-button" type="submit">저장하고 위젯에 반영</button>
+      </form>
+    </main>
+
+    <script src="./settings.js"></script>
+  </body>
+</html>
