@@ -9,14 +9,15 @@ DoingNow는 현재 사용 중인 프로그램을 보여주고 짧은 상태 메�
 
 ## 주요 기능과 개발 현황
 
-**Phase 3 구현을 마쳤습니다.** 다음 기능을 사용할 수 있습니다.
+**Phase 4 구현을 마쳤습니다.** 다음 기능을 사용할 수 있습니다.
 
 - 2.5초마다 활성 프로그램을 감지하고 활동 지속 시간을 표시합니다. 5분 동안 입력이 없으면 자리 비움으로 표시합니다.
 - 자동 감지, 수동 입력, 활동 표시 끄기 중 하나를 선택합니다. 자동 감지는 DoingNow 자체를 제외합니다.
 - 최대 60자의 한마디를 작성, 수정, 삭제할 수 있습니다. 저장한 한마디는 재실행 후에도 표시됩니다.
 - 왼쪽 메뉴 아래에서 **오버레이 표시**와 **오버레이 항상 위에**를 설정합니다. 처음 표시할 때는 화면 오른쪽 아래에 열립니다. 제목을 드래그해 옮길 수 있으며, 표시 여부와 위치, 항상 위에 설정은 재실행 후 복원됩니다. 오버레이에는 대시보드와 같은 활동과 한마디가 표시됩니다.
+- **그룹** 메뉴에서 로컬 그룹을 만들고, 이름을 바꾸고, 삭제하거나 선택할 수 있습니다. 테스트 구성원의 이름, 활동, 한마디를 편집하면 선택한 그룹의 목록과 오버레이에 반영됩니다. 그룹 화면의 **내 상태**는 대시보드와 연동됩니다. 예시 그룹 두 개에 편집 가능한 테스트 데이터를 제공합니다.
 
-활동 감지에는 프로세스 이름과 입력 유휴 시간을 사용합니다. 창 제목, 문서 내용, URL, 키 입력 내용은 수집 범위에서 제외합니다. 한마디와 오버레이 설정은 `%LOCALAPPDATA%/DoingNow/`에 각각 `message.json`과 `overlay.json`으로 저장됩니다.
+활동 감지에는 프로세스 이름과 입력 유휴 시간을 사용합니다. 창 제목, 문서 내용, URL, 키 입력 내용은 수집 범위에서 제외합니다. 한마디, 오버레이 설정, 그룹 및 선택 정보는 `%LOCALAPPDATA%/DoingNow/`에 각각 `message.json`, `overlay.json`, `groups.json`으로 저장됩니다.
 
 ## 실행 화면
 
@@ -37,17 +38,17 @@ dotnet build DoingNow.sln
 dotnet run --project DoingNow/DoingNow.csproj
 ```
 
-런타임이 포함되지 않은 빌드를 다른 Windows PC에서 실행하려면 .NET 10 Desktop Runtime이 필요합니다. Apple Silicon macOS에서 솔루션과 Windows x64 프로젝트를 교차 빌드했습니다. 실제 Win32 감지, 오버레이 포커스와 다중 모니터 동작, 화면 배율, Visual Studio 디자이너 동작은 Windows에서 확인해야 합니다. 자세한 검증 내역은 [PROGRESS.md](PROGRESS.md)에 있습니다.
+런타임이 포함되지 않은 빌드를 다른 Windows PC에서 실행하려면 .NET 10 Desktop Runtime이 필요합니다. Apple Silicon macOS에서 솔루션과 Windows x64 프로젝트를 교차 빌드했습니다. 실제 Win32 감지, 그룹 화면 조작과 오버레이 동기화, 오버레이 포커스와 다중 모니터 동작, 화면 배율 및 Visual Studio 디자이너는 Windows에서 확인해야 합니다. 자세한 검증 내역은 [PROGRESS.md](PROGRESS.md)에 있습니다.
 
 ## 프로젝트 구조
 
 | 경로 | 역할 |
 | --- | --- |
 | `DoingNow.sln` | Visual Studio 솔루션 |
-| `DoingNow/Forms/` | 메인 창, 메뉴 이동과 오버레이 |
-| `DoingNow/Controls/` | 대시보드 컨트롤 |
-| `DoingNow/Models/` | 활동 표시 모드와 오버레이 설정 모델 |
-| `DoingNow/Services/` | 활동 감지, 상태 관리, 로컬 JSON 저장 |
+| `DoingNow/Forms/` | 메인 창, 메뉴 이동, 오버레이와 그룹 편집 대화 상자 |
+| `DoingNow/Controls/` | 대시보드와 그룹 화면 |
+| `DoingNow/Models/` | 활동 표시 모드, 오버레이 설정, 그룹과 구성원 모델 |
+| `DoingNow/Services/` | 활동 감지, 상태 및 그룹 관리, 로컬 JSON 저장 |
 | `DoingNow/Utilities/` | 공통 표시 문구와 오버레이 위치 계산 |
 | `docs/screenshots/` | 검증된 Windows 스크린샷 위치 |
 | `PROGRESS.md` | 단계별 개발 및 검증 기록 |
@@ -58,7 +59,7 @@ dotnet run --project DoingNow/DoingNow.csproj
 | --- | --- | --- |
 | 1–2 | WinForms 대시보드, 활동 감지, 수동 상태, 한마디 | 구현 완료 |
 | 3 | 데스크톱 오버레이 및 활동 상태 공유 | 구현 완료 |
-| 4 | 로컬 그룹 및 테스트 구성원 데이터 | 예정 |
+| 4 | 로컬 그룹 및 테스트 구성원 데이터 | 구현 완료 |
 | 5 | 활동 기록, 통계 및 로컬 저장 | 예정 |
 | 6 | 설정, 시스템 트레이 및 UI 개선 | 예정 |
 | 7 | Windows 실행 검증 및 기말평가 제출 | 예정 |

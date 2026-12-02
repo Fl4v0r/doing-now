@@ -21,6 +21,7 @@
 [Uu]ser[Dd]ata/
 message.json
 overlay.json
+groups.json
 /submission/
 
 # OS metadata

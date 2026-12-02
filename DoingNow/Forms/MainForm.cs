@@ -14,6 +14,7 @@ public partial class MainForm : Form
     private readonly LocalStorageService overlayStorage = new(Path.Combine(DataDirectory, "overlay.json"));
     private OverlayPreferences overlayPreferences = new();
     private OverlayForm? overlay;
+    private GroupService? groupService;
 
     public MainForm()
     {
@@ -30,6 +31,10 @@ public partial class MainForm : Form
         base.OnShown(e);
         activityState.SetMessage(messageStorage.Load());
         dashboardView.MessageDraft = activityState.Message;
+        groupService = new GroupService(new LocalStorageService(Path.Combine(DataDirectory, "groups.json")));
+        groupsView.Bind(groupService);
+        groupsView.ShowOwnState(activityState);
+        groupService.Changed += GroupService_Changed;
         overlayPreferences = overlayStorage.Load<OverlayPreferences>() ?? new OverlayPreferences();
         overlayVisibleCheckBox.Checked = overlayPreferences.Visible;
         overlayTopMostCheckBox.Checked = overlayPreferences.TopMost;
@@ -63,7 +68,22 @@ public partial class MainForm : Form
     private void ActivityState_Changed(object? sender, EventArgs e)
     {
         dashboardView.ShowState(activityState);
+        groupsView.ShowOwnState(activityState);
         overlay?.ShowState(activityState);
+    }
+
+    private void GroupService_Changed(object? sender, EventArgs e)
+    {
+        groupsView.RefreshGroups();
+        overlay?.ShowGroup(groupService?.SelectedGroup);
+    }
+
+    private void UnsubscribeFromGroupService()
+    {
+        if (groupService is not null)
+        {
+            groupService.Changed -= GroupService_Changed;
+        }
     }
 
     private void OverlayPreferences_Changed(object? sender, EventArgs e)
@@ -93,6 +113,7 @@ public partial class MainForm : Form
 
         overlay.TopMost = overlayPreferences.TopMost;
         overlay.ShowState(activityState);
+        overlay.ShowGroup(groupService?.SelectedGroup);
         if (!overlay.Visible)
         {
             Point? location = overlayPreferences.X is int x && overlayPreferences.Y is int y
@@ -185,8 +206,7 @@ public partial class MainForm : Form
 
     private void GroupsButton_Click(object? sender, EventArgs e)
     {
-        ShowPage(groupsButton, "로컬 그룹과 구성원 상태를 확인하는 화면입니다.",
-            "그룹 관리 기능은 Phase 4에서 추가됩니다.");
+        ShowPage(groupsButton, "로컬 그룹과 테스트 구성원을 관리합니다.");
     }
 
     private void HistoryButton_Click(object? sender, EventArgs e)
@@ -225,7 +245,8 @@ public partial class MainForm : Form
         pageTitleLabel.Text = selectedButton.Text;
         pageDescriptionLabel.Text = description;
         sectionNoticeLabel.Text = notice ?? string.Empty;
-        dashboardView.Visible = notice is null;
+        dashboardView.Visible = selectedButton == dashboardButton;
+        groupsView.Visible = selectedButton == groupsButton;
         sectionNoticePanel.Visible = notice is not null;
     }
 }

@@ -22,6 +22,7 @@ partial class MainForm
     private Label pageDescriptionLabel = null!;
     private Panel contentHost = null!;
     private DashboardView dashboardView = null!;
+    private GroupsView groupsView = null!;
     private Panel sectionNoticePanel = null!;
     private Label sectionNoticeLabel = null!;
 
@@ -30,6 +31,7 @@ partial class MainForm
         if (disposing)
         {
             activityState.Changed -= ActivityState_Changed;
+            UnsubscribeFromGroupService();
             components?.Dispose();
             DisposeOverlay();
         }
@@ -56,6 +58,7 @@ partial class MainForm
         pageDescriptionLabel = new Label();
         contentHost = new Panel();
         dashboardView = new DashboardView();
+        groupsView = new GroupsView();
         sectionNoticePanel = new Panel();
         sectionNoticeLabel = new Label();
 
@@ -256,11 +259,17 @@ partial class MainForm
         contentHost.Margin = Padding.Empty;
         contentHost.Name = "contentHost";
         contentHost.Controls.Add(dashboardView);
+        contentHost.Controls.Add(groupsView);
         contentHost.Controls.Add(sectionNoticePanel);
 
         dashboardView.Dock = DockStyle.Fill;
         dashboardView.Name = "dashboardView";
         dashboardView.TabStop = false;
+
+        groupsView.Dock = DockStyle.Fill;
+        groupsView.Name = "groupsView";
+        groupsView.TabStop = false;
+        groupsView.Visible = false;
 
         sectionNoticePanel.BackColor = Color.FromArgb(27, 38, 57);
         sectionNoticePanel.Dock = DockStyle.Top;
