@@ -15,6 +15,8 @@ public partial class MainForm : Form
     private OverlayPreferences overlayPreferences = new();
     private OverlayForm? overlay;
     private GroupService? groupService;
+    private ActivityHistoryService? activityHistory;
+    private bool showingStatistics;
 
     public MainForm()
     {
@@ -23,6 +25,8 @@ public partial class MainForm : Form
         dashboardView.ManualActivitySubmitted += DashboardView_ManualActivitySubmitted;
         dashboardView.MessageSubmitted += DashboardView_MessageSubmitted;
         dashboardView.MessageDeleted += DashboardView_MessageDeleted;
+        activityReportView.ReportDateChanged += ActivityReportView_ReportDateChanged;
+        activityReportView.DeleteRequested += ActivityReportView_DeleteRequested;
         activityState.Changed += ActivityState_Changed;
     }
 
@@ -31,6 +35,8 @@ public partial class MainForm : Form
         base.OnShown(e);
         activityState.SetMessage(messageStorage.Load());
         dashboardView.MessageDraft = activityState.Message;
+        activityHistory = new ActivityHistoryService(
+            new LocalStorageService(Path.Combine(DataDirectory, "activity-history.json")), TimeZoneInfo.Local);
         groupService = new GroupService(new LocalStorageService(Path.Combine(DataDirectory, "groups.json")));
         groupsView.Bind(groupService);
         groupsView.ShowOwnState(activityState);
@@ -45,6 +51,17 @@ public partial class MainForm : Form
         activityTimer.Start();
     }
 
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (!e.Cancel && activityHistory is not null && !activityHistory.Finish(DateTimeOffset.UtcNow) &&
+            e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = MessageBox.Show(this, "활동 기록을 저장하지 못했습니다. 종료하시겠습니까?", "활동 기록",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+        }
+    }
+
     private void ActivityTimer_Tick(object? sender, EventArgs e)
     {
         RefreshActivity();
@@ -56,13 +73,64 @@ public partial class MainForm : Form
 
     private void RefreshActivity()
     {
+        string? recordedProgram = null;
+        TimeSpan awayOverrun = TimeSpan.Zero;
         if (activityState.Mode == ActivityMode.Automatic)
         {
-            var (processName, isAway) = activityDetection.Detect();
+            var (processName, isAway, overrun) = activityDetection.Detect();
             activityState.ApplyAutomatic(processName, isAway);
+            recordedProgram = activityState.ActivityName;
+            awayOverrun = overrun;
         }
 
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        activityHistory?.Observe(recordedProgram, now, awayOverrun);
         dashboardView.ShowState(activityState);
+        RefreshReports(now);
+    }
+
+    private void RefreshReports(DateTimeOffset now)
+    {
+        if (activityHistory is not ActivityHistoryService history)
+        {
+            return;
+        }
+
+        if (dashboardView.Visible)
+        {
+            dashboardView.ShowToday(history.GetDayReport(history.GetLocalDate(now), now));
+        }
+        if (activityReportView.Visible)
+        {
+            ActivityDayReport report = showingStatistics && activityReportView.ShowsAllTime
+                ? history.GetTotalReport(now)
+                : history.GetDayReport(activityReportView.SelectedDate, now);
+            activityReportView.ShowReport(report, showingStatistics, history.SaveFailed);
+        }
+    }
+
+    private void ActivityReportView_ReportDateChanged(object? sender, EventArgs e)
+    {
+        RefreshReports(DateTimeOffset.UtcNow);
+    }
+
+    private void ActivityReportView_DeleteRequested(object? sender, EventArgs e)
+    {
+        DateOnly day = activityReportView.SelectedDate;
+        if (activityHistory is not ActivityHistoryService history ||
+            MessageBox.Show(this, $"{day:yyyy-MM-dd}의 활동 기록을 삭제하시겠습니까?", "기록 삭제",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+        {
+            return;
+        }
+
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        if (!history.DeleteDay(day, now))
+        {
+            MessageBox.Show(this, "활동 기록을 삭제하지 못했습니다. 다시 시도하세요.", "활동 기록",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        RefreshReports(now);
     }
 
     private void ActivityState_Changed(object? sender, EventArgs e)
@@ -211,14 +279,12 @@ public partial class MainForm : Form
 
     private void HistoryButton_Click(object? sender, EventArgs e)
     {
-        ShowPage(historyButton, "날짜별 프로그램 사용 기록을 확인하는 화면입니다.",
-            "활동 기록 기능은 Phase 5에서 추가됩니다.");
+        ShowPage(historyButton, "날짜별 프로그램 사용 기록을 확인하고 삭제합니다.");
     }
 
     private void StatisticsButton_Click(object? sender, EventArgs e)
     {
-        ShowPage(statisticsButton, "프로그램별 사용 시간과 순위를 확인하는 화면입니다.",
-            "활동 통계 기능은 Phase 5에서 추가됩니다.");
+        ShowPage(statisticsButton, "선택한 날짜의 총 활동 시간과 프로그램별 사용량을 확인합니다.");
     }
 
     private void SettingsButton_Click(object? sender, EventArgs e)
@@ -247,6 +313,9 @@ public partial class MainForm : Form
         sectionNoticeLabel.Text = notice ?? string.Empty;
         dashboardView.Visible = selectedButton == dashboardButton;
         groupsView.Visible = selectedButton == groupsButton;
+        showingStatistics = selectedButton == statisticsButton;
+        activityReportView.Visible = selectedButton == historyButton || showingStatistics;
         sectionNoticePanel.Visible = notice is not null;
+        RefreshReports(DateTimeOffset.UtcNow);
     }
 }

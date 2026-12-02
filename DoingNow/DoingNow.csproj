@@ -9,6 +9,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Update="Controls\ActivityReportView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Update="Controls\ActivityReportView.Designer.cs">
+      <DependentUpon>ActivityReportView.cs</DependentUpon>
+    </Compile>
     <Compile Update="Forms\GroupEditDialog.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -23,6 +23,7 @@ partial class MainForm
     private Panel contentHost = null!;
     private DashboardView dashboardView = null!;
     private GroupsView groupsView = null!;
+    private ActivityReportView activityReportView = null!;
     private Panel sectionNoticePanel = null!;
     private Label sectionNoticeLabel = null!;
 
@@ -59,6 +60,7 @@ partial class MainForm
         contentHost = new Panel();
         dashboardView = new DashboardView();
         groupsView = new GroupsView();
+        activityReportView = new ActivityReportView();
         sectionNoticePanel = new Panel();
         sectionNoticeLabel = new Label();
 
@@ -260,6 +262,7 @@ partial class MainForm
         contentHost.Name = "contentHost";
         contentHost.Controls.Add(dashboardView);
         contentHost.Controls.Add(groupsView);
+        contentHost.Controls.Add(activityReportView);
         contentHost.Controls.Add(sectionNoticePanel);
 
         dashboardView.Dock = DockStyle.Fill;
@@ -270,6 +273,11 @@ partial class MainForm
         groupsView.Name = "groupsView";
         groupsView.TabStop = false;
         groupsView.Visible = false;
+
+        activityReportView.Dock = DockStyle.Fill;
+        activityReportView.Name = "activityReportView";
+        activityReportView.TabStop = false;
+        activityReportView.Visible = false;
 
         sectionNoticePanel.BackColor = Color.FromArgb(27, 38, 57);
         sectionNoticePanel.Dock = DockStyle.Top;

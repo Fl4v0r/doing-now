@@ -19,4 +19,9 @@ internal static class ActivityDisplayText
     {
         return state.Message.Length == 0 ? "등록된 한마디 없음" : state.Message;
     }
+
+    public static string ForDuration(TimeSpan elapsed)
+    {
+        return $"{(long)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+    }
 }

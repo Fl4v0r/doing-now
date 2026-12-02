@@ -38,11 +38,16 @@ public partial class DashboardView : UserControl
     {
         activityValueLabel.Text = ActivityDisplayText.ForActivity(state);
 
-        TimeSpan elapsed = state.Elapsed;
         durationValueLabel.Text = state.ActivityName is null
             ? "—"
-            : $"{(long)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+            : ActivityDisplayText.ForDuration(state.Elapsed);
         messageValueLabel.Text = ActivityDisplayText.ForMessage(state);
+    }
+
+    internal void ShowToday(ActivityDayReport report)
+    {
+        totalTimeValueLabel.Text = ActivityDisplayText.ForDuration(report.Total);
+        topProgramValueLabel.Text = report.Programs.FirstOrDefault()?.Program ?? "—";
     }
 
     private void ModeComboBox_SelectedIndexChanged(object? sender, EventArgs e)

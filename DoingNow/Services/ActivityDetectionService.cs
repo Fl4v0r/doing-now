@@ -8,7 +8,7 @@ internal sealed class ActivityDetectionService
 {
     private const uint IdleMilliseconds = 5 * 60 * 1000;
 
-    public (string? ProcessName, bool IsAway) Detect()
+    public (string? ProcessName, bool IsAway, TimeSpan AwayOverrun) Detect()
     {
         var input = new LastInputInfo { Size = (uint)Marshal.SizeOf<LastInputInfo>() };
         if (GetLastInputInfo(ref input))
@@ -17,7 +17,7 @@ internal sealed class ActivityDetectionService
             uint elapsed = unchecked((uint)Environment.TickCount - input.Tick);
             if (elapsed >= IdleMilliseconds && elapsed <= int.MaxValue)
             {
-                return (null, true);
+                return (null, true, TimeSpan.FromMilliseconds(elapsed - IdleMilliseconds));
             }
         }
 
@@ -25,17 +25,17 @@ internal sealed class ActivityDetectionService
         if (window == IntPtr.Zero || GetWindowThreadProcessId(window, out uint processId) == 0 ||
             processId == 0 || processId == Environment.ProcessId)
         {
-            return (null, false);
+            return (null, false, TimeSpan.Zero);
         }
 
         try
         {
             using Process process = Process.GetProcessById((int)processId);
-            return (process.ProcessName, false);
+            return (process.ProcessName, false, TimeSpan.Zero);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception)
         {
-            return (null, false);
+            return (null, false, TimeSpan.Zero);
         }
     }
 
