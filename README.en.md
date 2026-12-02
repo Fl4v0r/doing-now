@@ -29,11 +29,11 @@ Windows screenshots will be added to [docs/screenshots](docs/screenshots) after 
 
 ## Download and run
 
-1. Once `v0.1.0` is published on [GitHub Releases](https://github.com/Fl4v0r/doing-now/releases), download `DoingNow-v0.1.0-win-x64.zip` from **Assets**.
+1. Download `DoingNow-v0.2.0-win-x64.zip` from **Assets** on the [latest GitHub release](https://github.com/Fl4v0r/doing-now/releases/latest).
 2. Extract the ZIP on Windows 11 x64 and run `DoingNow.exe`.
 3. Set a nickname on first launch. To quit, choose **Exit** from the DoingNow menu in the Windows notification area.
 
-The distribution includes the .NET Desktop Runtime and the v0.1.0 interface. Build the current source to try the widget-first UI. The v0.1.0 ZIP and executable were cross-built and checked on macOS. Windows runtime verification is still pending.
+The v0.2.0 distribution includes the widget UI and .NET Desktop Runtime. The Windows x64 package is cross-built on macOS. Windows runtime verification is still pending.
 
 ## Requirements and setup
 

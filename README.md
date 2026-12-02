@@ -29,11 +29,11 @@ Windows에서 앱을 실행하고 검증한 후 실제 스크린샷을 [docs/scr
 
 ## 다운로드 및 실행
 
-1. [GitHub Releases](https://github.com/Fl4v0r/doing-now/releases)에서 `v0.1.0`이 공개되면 **Assets**의 `DoingNow-v0.1.0-win-x64.zip`을 다운로드합니다.
+1. [GitHub Releases](https://github.com/Fl4v0r/doing-now/releases/latest)의 최신 릴리스에서 **Assets**의 `DoingNow-v0.2.0-win-x64.zip`을 다운로드합니다.
 2. Windows 11 x64에서 ZIP을 압축 해제하고 `DoingNow.exe`를 실행합니다.
 3. 처음 실행할 때 닉네임을 설정합니다. 앱을 종료하려면 Windows 알림 영역의 DoingNow 메뉴에서 **완전 종료**를 선택합니다.
 
-배포 파일에는 .NET Desktop Runtime과 v0.1.0 당시의 UI가 포함됩니다. 위젯 중심 UI는 현재 소스를 빌드해 확인할 수 있습니다. v0.1.0 ZIP과 실행 파일은 macOS에서 교차 빌드하고 확인했으며, 실제 Windows 실행 검증은 남아 있습니다.
+v0.2.0 배포 파일에는 새 위젯 UI와 .NET Desktop Runtime이 포함됩니다. macOS에서 Windows x64로 교차 빌드하며, Windows에서의 실제 실행 검증은 남아 있습니다.
 
 ## 시스템 요구사항 및 설치
 
