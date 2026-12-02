@@ -9,6 +9,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Update="Forms\PromptDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\PromptDialog.Designer.cs">
+      <DependentUpon>PromptDialog.cs</DependentUpon>
+    </Compile>
     <Compile Update="Controls\SettingsView.cs">
       <SubType>UserControl</SubType>
     </Compile>

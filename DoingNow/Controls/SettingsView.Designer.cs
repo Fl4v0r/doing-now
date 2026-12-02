@@ -1,3 +1,4 @@
+using DoingNow.Utilities;
 namespace DoingNow.Controls;
 
 partial class SettingsView
@@ -11,15 +12,15 @@ partial class SettingsView
     private Label overlayLabel = null!;
     private Label positionLabel = null!;
     private Label resetLabel = null!;
-    private TextBox nicknameBox = null!;
-    private ComboBox modePicker = null!;
-    private CheckBox overlayVisibleCheckBox = null!;
-    private CheckBox overlayTopMostCheckBox = null!;
+    private ThemeInput nicknameBox = null!;
+    private ThemeComboBox modePicker = null!;
+    private ThemeCheckBox overlayVisibleCheckBox = null!;
+    private ThemeCheckBox overlayTopMostCheckBox = null!;
     private Label positionValueLabel = null!;
     private Label feedbackLabel = null!;
-    private Button nicknameSaveButton = null!;
-    private Button defaultPositionButton = null!;
-    private Button resetButton = null!;
+    private ThemeButton nicknameSaveButton = null!;
+    private ThemeButton defaultPositionButton = null!;
+    private ThemeButton resetButton = null!;
 
     private void InitializeComponent()
     {
@@ -32,15 +33,15 @@ partial class SettingsView
         overlayLabel = new Label();
         positionLabel = new Label();
         resetLabel = new Label();
-        nicknameBox = new TextBox();
-        modePicker = new ComboBox();
-        overlayVisibleCheckBox = new CheckBox();
-        overlayTopMostCheckBox = new CheckBox();
+        nicknameBox = new ThemeInput();
+        modePicker = new ThemeComboBox();
+        overlayVisibleCheckBox = new ThemeCheckBox();
+        overlayTopMostCheckBox = new ThemeCheckBox();
         positionValueLabel = new Label();
         feedbackLabel = new Label();
-        nicknameSaveButton = new Button();
-        defaultPositionButton = new Button();
-        resetButton = new Button();
+        nicknameSaveButton = new ThemeButton();
+        defaultPositionButton = new ThemeButton();
+        resetButton = new ThemeButton();
 
         settingsLayout.SuspendLayout();
         nicknameEditor.SuspendLayout();
@@ -48,7 +49,7 @@ partial class SettingsView
         overlayOptions.SuspendLayout();
         SuspendLayout();
 
-        settingsLayout.BackColor = Color.FromArgb(27, 38, 57);
+        settingsLayout.BackColor = Theme.Surface;
         settingsLayout.ColumnCount = 2;
         settingsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 138F));
         settingsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
@@ -77,35 +78,35 @@ partial class SettingsView
         settingsLayout.SetColumnSpan(feedbackLabel, 2);
 
         profileLabel.Dock = DockStyle.Fill;
-        profileLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        profileLabel.ForeColor = Theme.Secondary;
         profileLabel.Margin = Padding.Empty;
         profileLabel.Name = "profileLabel";
         profileLabel.Text = "닉네임";
         profileLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         modeLabel.Dock = DockStyle.Fill;
-        modeLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        modeLabel.ForeColor = Theme.Secondary;
         modeLabel.Margin = Padding.Empty;
         modeLabel.Name = "modeLabel";
         modeLabel.Text = "활동 표시 방식";
         modeLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         overlayLabel.Dock = DockStyle.Fill;
-        overlayLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        overlayLabel.ForeColor = Theme.Secondary;
         overlayLabel.Margin = Padding.Empty;
         overlayLabel.Name = "overlayLabel";
         overlayLabel.Text = "오버레이";
         overlayLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         positionLabel.Dock = DockStyle.Fill;
-        positionLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        positionLabel.ForeColor = Theme.Secondary;
         positionLabel.Margin = Padding.Empty;
         positionLabel.Name = "positionLabel";
         positionLabel.Text = "오버레이 위치";
         positionLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         resetLabel.Dock = DockStyle.Fill;
-        resetLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        resetLabel.ForeColor = Theme.Secondary;
         resetLabel.Margin = Padding.Empty;
         resetLabel.Name = "resetLabel";
         resetLabel.Text = "로컬 데이터";
@@ -125,19 +126,19 @@ partial class SettingsView
 
         nicknameBox.AccessibleName = "닉네임";
         nicknameBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        nicknameBox.BackColor = Color.FromArgb(16, 22, 34);
-        nicknameBox.BorderStyle = BorderStyle.FixedSingle;
-        nicknameBox.ForeColor = Color.FromArgb(239, 244, 255);
+        nicknameBox.Height = 36;
+        nicknameBox.BackColor = Theme.Surface;
+        nicknameBox.ForeColor = Theme.Text;
         nicknameBox.Margin = new Padding(0, 0, 8, 0);
         nicknameBox.Name = "nicknameBox";
         nicknameBox.TabIndex = 0;
 
         modePicker.AccessibleName = "활동 표시 방식";
         modePicker.Anchor = AnchorStyles.Left;
-        modePicker.BackColor = Color.FromArgb(16, 22, 34);
+        modePicker.BackColor = Theme.Background;
         modePicker.DropDownStyle = ComboBoxStyle.DropDownList;
         modePicker.FlatStyle = FlatStyle.Flat;
-        modePicker.ForeColor = Color.FromArgb(239, 244, 255);
+        modePicker.ForeColor = Theme.Text;
         modePicker.Items.AddRange(new object[] { "자동 감지", "수동 입력", "활동 표시 끄기" });
         modePicker.Margin = Padding.Empty;
         modePicker.Name = "modePicker";
@@ -156,7 +157,7 @@ partial class SettingsView
         overlayOptions.Controls.Add(overlayTopMostCheckBox);
 
         overlayVisibleCheckBox.AutoSize = true;
-        overlayVisibleCheckBox.ForeColor = Color.FromArgb(239, 244, 255);
+        overlayVisibleCheckBox.ForeColor = Theme.Text;
         overlayVisibleCheckBox.Margin = new Padding(0, 0, 18, 0);
         overlayVisibleCheckBox.Name = "overlayVisibleCheckBox";
         overlayVisibleCheckBox.TabIndex = 0;
@@ -164,7 +165,7 @@ partial class SettingsView
         overlayVisibleCheckBox.CheckedChanged += OverlayCheckBox_CheckedChanged;
 
         overlayTopMostCheckBox.AutoSize = true;
-        overlayTopMostCheckBox.ForeColor = Color.FromArgb(239, 244, 255);
+        overlayTopMostCheckBox.ForeColor = Theme.Text;
         overlayTopMostCheckBox.Margin = new Padding(0, 0, 18, 0);
         overlayTopMostCheckBox.Name = "overlayTopMostCheckBox";
         overlayTopMostCheckBox.TabIndex = 1;
@@ -185,16 +186,16 @@ partial class SettingsView
 
         positionValueLabel.AutoEllipsis = true;
         positionValueLabel.Dock = DockStyle.Fill;
-        positionValueLabel.ForeColor = Color.FromArgb(239, 244, 255);
+        positionValueLabel.ForeColor = Theme.Text;
         positionValueLabel.Margin = new Padding(0, 0, 8, 0);
         positionValueLabel.Name = "positionValueLabel";
         positionValueLabel.TextAlign = ContentAlignment.MiddleLeft;
 
-        nicknameSaveButton.BackColor = Color.FromArgb(43, 60, 100);
+        nicknameSaveButton.BackColor = Theme.Hover;
         nicknameSaveButton.Dock = DockStyle.Fill;
         nicknameSaveButton.FlatAppearance.BorderSize = 0;
         nicknameSaveButton.FlatStyle = FlatStyle.Flat;
-        nicknameSaveButton.ForeColor = Color.FromArgb(239, 244, 255);
+        nicknameSaveButton.ForeColor = Theme.Text;
         nicknameSaveButton.Margin = new Padding(0, 6, 0, 6);
         nicknameSaveButton.Name = "nicknameSaveButton";
         nicknameSaveButton.TabIndex = 1;
@@ -202,11 +203,11 @@ partial class SettingsView
         nicknameSaveButton.UseVisualStyleBackColor = false;
         nicknameSaveButton.Click += NicknameSaveButton_Click;
 
-        defaultPositionButton.BackColor = Color.FromArgb(37, 52, 82);
+        defaultPositionButton.BackColor = Theme.Surface;
         defaultPositionButton.Dock = DockStyle.Fill;
         defaultPositionButton.FlatAppearance.BorderSize = 0;
         defaultPositionButton.FlatStyle = FlatStyle.Flat;
-        defaultPositionButton.ForeColor = Color.FromArgb(239, 244, 255);
+        defaultPositionButton.ForeColor = Theme.Text;
         defaultPositionButton.Margin = new Padding(0, 6, 0, 6);
         defaultPositionButton.Name = "defaultPositionButton";
         defaultPositionButton.TabIndex = 0;
@@ -214,11 +215,11 @@ partial class SettingsView
         defaultPositionButton.UseVisualStyleBackColor = false;
         defaultPositionButton.Click += DefaultPositionButton_Click;
 
-        resetButton.BackColor = Color.FromArgb(51, 45, 64);
+        resetButton.BackColor = Theme.DangerSurface;
         resetButton.Anchor = AnchorStyles.Left;
         resetButton.FlatAppearance.BorderSize = 0;
         resetButton.FlatStyle = FlatStyle.Flat;
-        resetButton.ForeColor = Color.FromArgb(239, 244, 255);
+        resetButton.ForeColor = Theme.Text;
         resetButton.Margin = new Padding(0, 6, 0, 6);
         resetButton.Name = "resetButton";
         resetButton.TabIndex = 4;
@@ -228,15 +229,15 @@ partial class SettingsView
         resetButton.Size = new Size(170, 36);
 
         feedbackLabel.Dock = DockStyle.Fill;
-        feedbackLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        feedbackLabel.ForeColor = Theme.Secondary;
         feedbackLabel.Margin = Padding.Empty;
         feedbackLabel.Name = "feedbackLabel";
         feedbackLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        BackColor = Color.FromArgb(16, 22, 34);
-        Font = new Font("Segoe UI", 10F);
+        BackColor = Theme.Background;
+        Font = new Font(Theme.FontFamily, 10F);
         Name = "SettingsView";
         Size = new Size(786, 500);
         TabStop = false;

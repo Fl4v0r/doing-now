@@ -51,8 +51,8 @@ public sealed class ActivityChart : Control
         double maximum = programs[0].Duration.TotalMilliseconds;
         int rowHeight = LogicalToDeviceUnits(RowHeight);
         int valueWidth = LogicalToDeviceUnits(96);
-        using var track = new SolidBrush(Color.FromArgb(42, 53, 76));
-        using var fill = new SolidBrush(Color.FromArgb(126, 162, 252));
+        using var track = new SolidBrush(Theme.Border);
+        using var fill = new SolidBrush(Theme.Accent);
         for (int index = 0; index < programs.Count; index++)
         {
             ProgramUsage program = programs[index];

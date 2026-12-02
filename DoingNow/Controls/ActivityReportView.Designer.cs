@@ -1,3 +1,4 @@
+using DoingNow.Utilities;
 namespace DoingNow.Controls;
 
 partial class ActivityReportView
@@ -5,11 +6,11 @@ partial class ActivityReportView
     private TableLayoutPanel reportLayout = null!;
     private TableLayoutPanel toolbarLayout = null!;
     private DateTimePicker datePicker = null!;
-    private Button deleteButton = null!;
-    private CheckBox allTimeCheckBox = null!;
+    private ThemeButton deleteButton = null!;
+    private ThemeCheckBox allTimeCheckBox = null!;
     private Label summaryLabel = null!;
     private Panel reportHost = null!;
-    private ListView historyList = null!;
+    private ThemeListView historyList = null!;
     private ColumnHeader programColumn = null!;
     private ColumnHeader startedColumn = null!;
     private ColumnHeader endedColumn = null!;
@@ -23,11 +24,11 @@ partial class ActivityReportView
         reportLayout = new TableLayoutPanel();
         toolbarLayout = new TableLayoutPanel();
         datePicker = new DateTimePicker();
-        deleteButton = new Button();
-        allTimeCheckBox = new CheckBox();
+        deleteButton = new ThemeButton();
+        allTimeCheckBox = new ThemeCheckBox();
         summaryLabel = new Label();
         reportHost = new Panel();
-        historyList = new ListView();
+        historyList = new ThemeListView();
         programColumn = new ColumnHeader();
         startedColumn = new ColumnHeader();
         endedColumn = new ColumnHeader();
@@ -78,11 +79,11 @@ partial class ActivityReportView
         datePicker.TabIndex = 0;
         datePicker.ValueChanged += DatePicker_ValueChanged;
 
-        deleteButton.BackColor = Color.FromArgb(51, 45, 64);
+        deleteButton.BackColor = Theme.DangerSurface;
         deleteButton.Dock = DockStyle.Fill;
         deleteButton.FlatAppearance.BorderSize = 0;
         deleteButton.FlatStyle = FlatStyle.Flat;
-        deleteButton.ForeColor = Color.FromArgb(239, 244, 255);
+        deleteButton.ForeColor = Theme.Text;
         deleteButton.Margin = new Padding(0, 2, 0, 2);
         deleteButton.Name = "deleteButton";
         deleteButton.TabIndex = 1;
@@ -91,7 +92,7 @@ partial class ActivityReportView
         deleteButton.Click += DeleteButton_Click;
 
         allTimeCheckBox.Dock = DockStyle.Fill;
-        allTimeCheckBox.ForeColor = Color.FromArgb(239, 244, 255);
+        allTimeCheckBox.ForeColor = Theme.Text;
         allTimeCheckBox.Margin = new Padding(12, 0, 0, 0);
         allTimeCheckBox.Name = "allTimeCheckBox";
         allTimeCheckBox.TabIndex = 1;
@@ -101,7 +102,7 @@ partial class ActivityReportView
 
         summaryLabel.AutoEllipsis = true;
         summaryLabel.Dock = DockStyle.Fill;
-        summaryLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        summaryLabel.ForeColor = Theme.Secondary;
         summaryLabel.Margin = Padding.Empty;
         summaryLabel.Name = "summaryLabel";
         summaryLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -115,11 +116,11 @@ partial class ActivityReportView
         reportHost.Controls.Add(chartHost);
 
         historyList.AccessibleName = "날짜별 프로그램 활동 기록";
-        historyList.BackColor = Color.FromArgb(27, 38, 57);
+        historyList.BackColor = Theme.Surface;
         historyList.BorderStyle = BorderStyle.None;
         historyList.Columns.AddRange(new[] { programColumn, startedColumn, endedColumn, elapsedColumn });
         historyList.Dock = DockStyle.Fill;
-        historyList.ForeColor = Color.FromArgb(239, 244, 255);
+        historyList.ForeColor = Theme.Text;
         historyList.FullRowSelect = true;
         historyList.HeaderStyle = ColumnHeaderStyle.Nonclickable;
         historyList.MultiSelect = false;
@@ -134,7 +135,7 @@ partial class ActivityReportView
         elapsedColumn.Text = "사용 시간";
 
         chartHost.AutoScroll = true;
-        chartHost.BackColor = Color.FromArgb(27, 38, 57);
+        chartHost.BackColor = Theme.Surface;
         chartHost.Dock = DockStyle.Fill;
         chartHost.Name = "chartHost";
         chartHost.TabIndex = 0;
@@ -143,21 +144,21 @@ partial class ActivityReportView
 
         chart.AccessibleName = "프로그램별 사용 시간 그래프";
         chart.Dock = DockStyle.Top;
-        chart.ForeColor = Color.FromArgb(239, 244, 255);
+        chart.ForeColor = Theme.Text;
         chart.Height = 76;
         chart.Name = "chart";
         chart.TabStop = false;
 
         feedbackLabel.Dock = DockStyle.Fill;
-        feedbackLabel.ForeColor = Color.FromArgb(255, 174, 180);
+        feedbackLabel.ForeColor = Theme.Danger;
         feedbackLabel.Margin = Padding.Empty;
         feedbackLabel.Name = "feedbackLabel";
         feedbackLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        BackColor = Color.FromArgb(16, 22, 34);
-        Font = new Font("Segoe UI", 10F);
+        BackColor = Theme.Background;
+        Font = new Font(Theme.FontFamily, 10F);
         Name = "ActivityReportView";
         Size = new Size(786, 500);
         TabStop = false;

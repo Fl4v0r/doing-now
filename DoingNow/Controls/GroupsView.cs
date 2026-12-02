@@ -58,7 +58,7 @@ public partial class GroupsView : UserControl
                 {
                     ownRow = new ListViewItem(new[] { ownName, "내 상태", ownActivity, ownMessage })
                     {
-                        ForeColor = Color.FromArgb(156, 183, 255)
+                        ForeColor = Theme.Accent
                     };
                     membersList.Items.Add(ownRow);
                     foreach (GroupMember member in nextGroup.Members)
@@ -197,15 +197,14 @@ public partial class GroupsView : UserControl
 
     private bool ConfirmRemoval(string question)
     {
-        return MessageBox.Show(this, question, "삭제 확인", MessageBoxButtons.YesNo,
-            MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        return PromptDialog.Confirm(this, "삭제 확인", question, "삭제");
     }
 
     private void ShowError(string? error)
     {
         if (error is not null)
         {
-            MessageBox.Show(this, error, "로컬 그룹", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            PromptDialog.Alert(this, "로컬 그룹", error);
         }
     }
 

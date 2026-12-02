@@ -1,3 +1,4 @@
+using DoingNow.Utilities;
 namespace DoingNow.Controls;
 
 partial class GroupsView
@@ -5,38 +6,38 @@ partial class GroupsView
     private TableLayoutPanel viewLayout = null!;
     private TableLayoutPanel groupToolbar = null!;
     private TableLayoutPanel memberToolbar = null!;
-    private ComboBox groupPicker = null!;
+    private ThemeComboBox groupPicker = null!;
     private Label groupInfoLabel = null!;
-    private ListView membersList = null!;
+    private ThemeListView membersList = null!;
     private ColumnHeader nameColumn = null!;
     private ColumnHeader kindColumn = null!;
     private ColumnHeader activityColumn = null!;
     private ColumnHeader messageColumn = null!;
-    private Button groupAddButton = null!;
-    private Button groupRenameButton = null!;
-    private Button groupRemoveButton = null!;
-    private Button memberAddButton = null!;
-    private Button memberEditButton = null!;
-    private Button memberRemoveButton = null!;
+    private ThemeButton groupAddButton = null!;
+    private ThemeButton groupRenameButton = null!;
+    private ThemeButton groupRemoveButton = null!;
+    private ThemeButton memberAddButton = null!;
+    private ThemeButton memberEditButton = null!;
+    private ThemeButton memberRemoveButton = null!;
 
     private void InitializeComponent()
     {
         viewLayout = new TableLayoutPanel();
         groupToolbar = new TableLayoutPanel();
         memberToolbar = new TableLayoutPanel();
-        groupPicker = new ComboBox();
+        groupPicker = new ThemeComboBox();
         groupInfoLabel = new Label();
-        membersList = new ListView();
+        membersList = new ThemeListView();
         nameColumn = new ColumnHeader();
         kindColumn = new ColumnHeader();
         activityColumn = new ColumnHeader();
         messageColumn = new ColumnHeader();
-        groupAddButton = new Button();
-        groupRenameButton = new Button();
-        groupRemoveButton = new Button();
-        memberAddButton = new Button();
-        memberEditButton = new Button();
-        memberRemoveButton = new Button();
+        groupAddButton = new ThemeButton();
+        groupRenameButton = new ThemeButton();
+        groupRemoveButton = new ThemeButton();
+        memberAddButton = new ThemeButton();
+        memberEditButton = new ThemeButton();
+        memberRemoveButton = new ThemeButton();
 
         viewLayout.SuspendLayout();
         groupToolbar.SuspendLayout();
@@ -75,28 +76,28 @@ partial class GroupsView
 
         groupPicker.AccessibleName = "선택한 로컬 그룹";
         groupPicker.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        groupPicker.BackColor = Color.FromArgb(27, 38, 57);
+        groupPicker.BackColor = Theme.Surface;
         groupPicker.DisplayMember = "Name";
         groupPicker.DropDownStyle = ComboBoxStyle.DropDownList;
         groupPicker.FlatStyle = FlatStyle.Flat;
-        groupPicker.ForeColor = Color.FromArgb(239, 244, 255);
+        groupPicker.ForeColor = Theme.Text;
         groupPicker.Margin = Padding.Empty;
         groupPicker.Name = "groupPicker";
         groupPicker.TabIndex = 0;
         groupPicker.SelectedIndexChanged += GroupPicker_SelectedIndexChanged;
 
         groupInfoLabel.Dock = DockStyle.Fill;
-        groupInfoLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        groupInfoLabel.ForeColor = Theme.Secondary;
         groupInfoLabel.Margin = Padding.Empty;
         groupInfoLabel.Name = "groupInfoLabel";
         groupInfoLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         membersList.AccessibleName = "선택한 그룹의 본인 및 테스트 구성원";
-        membersList.BackColor = Color.FromArgb(27, 38, 57);
+        membersList.BackColor = Theme.Surface;
         membersList.BorderStyle = BorderStyle.None;
         membersList.Columns.AddRange(new[] { nameColumn, kindColumn, activityColumn, messageColumn });
         membersList.Dock = DockStyle.Fill;
-        membersList.ForeColor = Color.FromArgb(239, 244, 255);
+        membersList.ForeColor = Theme.Text;
         membersList.FullRowSelect = true;
         membersList.HeaderStyle = ColumnHeaderStyle.Nonclickable;
         membersList.HideSelection = false;
@@ -132,11 +133,11 @@ partial class GroupsView
         memberToolbar.Controls.Add(memberEditButton, 1, 0);
         memberToolbar.Controls.Add(memberRemoveButton, 2, 0);
 
-        groupAddButton.BackColor = Color.FromArgb(43, 60, 100);
+        groupAddButton.BackColor = Theme.Hover;
         groupAddButton.Dock = DockStyle.Fill;
         groupAddButton.FlatAppearance.BorderSize = 0;
         groupAddButton.FlatStyle = FlatStyle.Flat;
-        groupAddButton.ForeColor = Color.FromArgb(239, 244, 255);
+        groupAddButton.ForeColor = Theme.Text;
         groupAddButton.Margin = new Padding(8, 2, 0, 2);
         groupAddButton.Name = "groupAddButton";
         groupAddButton.TabIndex = 1;
@@ -144,11 +145,11 @@ partial class GroupsView
         groupAddButton.UseVisualStyleBackColor = false;
         groupAddButton.Click += GroupAddButton_Click;
 
-        groupRenameButton.BackColor = Color.FromArgb(37, 52, 82);
+        groupRenameButton.BackColor = Theme.Surface;
         groupRenameButton.Dock = DockStyle.Fill;
         groupRenameButton.FlatAppearance.BorderSize = 0;
         groupRenameButton.FlatStyle = FlatStyle.Flat;
-        groupRenameButton.ForeColor = Color.FromArgb(239, 244, 255);
+        groupRenameButton.ForeColor = Theme.Text;
         groupRenameButton.Margin = new Padding(8, 2, 0, 2);
         groupRenameButton.Name = "groupRenameButton";
         groupRenameButton.TabIndex = 2;
@@ -156,11 +157,11 @@ partial class GroupsView
         groupRenameButton.UseVisualStyleBackColor = false;
         groupRenameButton.Click += GroupRenameButton_Click;
 
-        groupRemoveButton.BackColor = Color.FromArgb(51, 45, 64);
+        groupRemoveButton.BackColor = Theme.DangerSurface;
         groupRemoveButton.Dock = DockStyle.Fill;
         groupRemoveButton.FlatAppearance.BorderSize = 0;
         groupRemoveButton.FlatStyle = FlatStyle.Flat;
-        groupRemoveButton.ForeColor = Color.FromArgb(239, 244, 255);
+        groupRemoveButton.ForeColor = Theme.Text;
         groupRemoveButton.Margin = new Padding(8, 2, 0, 2);
         groupRemoveButton.Name = "groupRemoveButton";
         groupRemoveButton.TabIndex = 3;
@@ -168,11 +169,11 @@ partial class GroupsView
         groupRemoveButton.UseVisualStyleBackColor = false;
         groupRemoveButton.Click += GroupRemoveButton_Click;
 
-        memberAddButton.BackColor = Color.FromArgb(43, 60, 100);
+        memberAddButton.BackColor = Theme.Hover;
         memberAddButton.Dock = DockStyle.Fill;
         memberAddButton.FlatAppearance.BorderSize = 0;
         memberAddButton.FlatStyle = FlatStyle.Flat;
-        memberAddButton.ForeColor = Color.FromArgb(239, 244, 255);
+        memberAddButton.ForeColor = Theme.Text;
         memberAddButton.Margin = new Padding(0, 2, 8, 2);
         memberAddButton.Name = "memberAddButton";
         memberAddButton.TabIndex = 0;
@@ -180,11 +181,11 @@ partial class GroupsView
         memberAddButton.UseVisualStyleBackColor = false;
         memberAddButton.Click += MemberAddButton_Click;
 
-        memberEditButton.BackColor = Color.FromArgb(37, 52, 82);
+        memberEditButton.BackColor = Theme.Surface;
         memberEditButton.Dock = DockStyle.Fill;
         memberEditButton.FlatAppearance.BorderSize = 0;
         memberEditButton.FlatStyle = FlatStyle.Flat;
-        memberEditButton.ForeColor = Color.FromArgb(239, 244, 255);
+        memberEditButton.ForeColor = Theme.Text;
         memberEditButton.Margin = new Padding(0, 2, 8, 2);
         memberEditButton.Name = "memberEditButton";
         memberEditButton.TabIndex = 1;
@@ -192,11 +193,11 @@ partial class GroupsView
         memberEditButton.UseVisualStyleBackColor = false;
         memberEditButton.Click += MemberEditButton_Click;
 
-        memberRemoveButton.BackColor = Color.FromArgb(51, 45, 64);
+        memberRemoveButton.BackColor = Theme.DangerSurface;
         memberRemoveButton.Dock = DockStyle.Fill;
         memberRemoveButton.FlatAppearance.BorderSize = 0;
         memberRemoveButton.FlatStyle = FlatStyle.Flat;
-        memberRemoveButton.ForeColor = Color.FromArgb(239, 244, 255);
+        memberRemoveButton.ForeColor = Theme.Text;
         memberRemoveButton.Margin = new Padding(0, 2, 8, 2);
         memberRemoveButton.Name = "memberRemoveButton";
         memberRemoveButton.TabIndex = 2;
@@ -206,8 +207,8 @@ partial class GroupsView
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        BackColor = Color.FromArgb(16, 22, 34);
-        Font = new Font("Segoe UI", 10F);
+        BackColor = Theme.Background;
+        Font = new Font(Theme.FontFamily, 10F);
         Name = "GroupsView";
         Size = new Size(786, 500);
         TabStop = false;

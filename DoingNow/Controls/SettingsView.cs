@@ -1,4 +1,5 @@
 using DoingNow.Models;
+using DoingNow.Utilities;
 
 namespace DoingNow.Controls;
 
@@ -38,7 +39,7 @@ public partial class SettingsView : UserControl
 
     internal void ShowFeedback(string? text, bool error = false)
     {
-        feedbackLabel.ForeColor = error ? Color.FromArgb(255, 174, 180) : Color.FromArgb(173, 187, 210);
+        feedbackLabel.ForeColor = error ? Theme.Danger : Theme.Secondary;
         feedbackLabel.Text = text ?? string.Empty;
     }
 

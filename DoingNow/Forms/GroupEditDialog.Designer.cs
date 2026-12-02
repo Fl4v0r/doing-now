@@ -1,32 +1,36 @@
+using DoingNow.Controls;
+using DoingNow.Utilities;
 namespace DoingNow.Forms;
 
 partial class GroupEditDialog
 {
     private TableLayoutPanel editorLayout = null!;
     private FlowLayoutPanel buttonLayout = null!;
+    private Label titleLabel = null!;
     private Label nameLabel = null!;
-    private TextBox nameTextBox = null!;
+    private ThemeInput nameTextBox = null!;
     private Label activityLabel = null!;
-    private TextBox activityTextBox = null!;
+    private ThemeInput activityTextBox = null!;
     private Label messageLabel = null!;
-    private TextBox messageTextBox = null!;
+    private ThemeInput messageTextBox = null!;
     private Label errorLabel = null!;
-    private Button saveButton = null!;
-    private Button cancelButton = null!;
+    private ThemeButton saveButton = null!;
+    private ThemeButton cancelButton = null!;
 
     private void InitializeComponent()
     {
         editorLayout = new TableLayoutPanel();
         buttonLayout = new FlowLayoutPanel();
+        titleLabel = new Label();
         nameLabel = new Label();
-        nameTextBox = new TextBox();
+        nameTextBox = new ThemeInput();
         activityLabel = new Label();
-        activityTextBox = new TextBox();
+        activityTextBox = new ThemeInput();
         messageLabel = new Label();
-        messageTextBox = new TextBox();
+        messageTextBox = new ThemeInput();
         errorLabel = new Label();
-        saveButton = new Button();
-        cancelButton = new Button();
+        saveButton = new ThemeButton();
+        cancelButton = new ThemeButton();
 
         editorLayout.SuspendLayout();
         buttonLayout.SuspendLayout();
@@ -35,7 +39,8 @@ partial class GroupEditDialog
         editorLayout.ColumnCount = 2;
         editorLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132F));
         editorLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        editorLayout.RowCount = 5;
+        editorLayout.RowCount = 6;
+        editorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
         editorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         editorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
         editorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42F));
@@ -44,19 +49,29 @@ partial class GroupEditDialog
         editorLayout.Dock = DockStyle.Fill;
         editorLayout.Padding = new Padding(18, 16, 18, 16);
         editorLayout.Name = "editorLayout";
-        editorLayout.Controls.Add(nameLabel, 0, 0);
-        editorLayout.Controls.Add(nameTextBox, 1, 0);
-        editorLayout.Controls.Add(activityLabel, 0, 1);
-        editorLayout.Controls.Add(activityTextBox, 1, 1);
-        editorLayout.Controls.Add(messageLabel, 0, 2);
-        editorLayout.Controls.Add(messageTextBox, 1, 2);
-        editorLayout.Controls.Add(errorLabel, 0, 3);
+        editorLayout.Controls.Add(titleLabel, 0, 0);
+        editorLayout.SetColumnSpan(titleLabel, 2);
+        editorLayout.Controls.Add(nameLabel, 0, 1);
+        editorLayout.Controls.Add(nameTextBox, 1, 1);
+        editorLayout.Controls.Add(activityLabel, 0, 2);
+        editorLayout.Controls.Add(activityTextBox, 1, 2);
+        editorLayout.Controls.Add(messageLabel, 0, 3);
+        editorLayout.Controls.Add(messageTextBox, 1, 3);
+        editorLayout.Controls.Add(errorLabel, 0, 4);
         editorLayout.SetColumnSpan(errorLabel, 2);
-        editorLayout.Controls.Add(buttonLayout, 0, 4);
+        editorLayout.Controls.Add(buttonLayout, 0, 5);
         editorLayout.SetColumnSpan(buttonLayout, 2);
 
+        titleLabel.Dock = DockStyle.Fill;
+        titleLabel.ForeColor = Theme.Text;
+        titleLabel.Font = new Font(Theme.FontFamily, 14F, FontStyle.Bold);
+        titleLabel.Margin = Padding.Empty;
+        titleLabel.Name = "titleLabel";
+        titleLabel.TextAlign = ContentAlignment.MiddleLeft;
+        titleLabel.UseMnemonic = false;
+
         nameLabel.Dock = DockStyle.Fill;
-        nameLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        nameLabel.ForeColor = Theme.Secondary;
         nameLabel.Margin = Padding.Empty;
         nameLabel.Name = "nameLabel";
         nameLabel.Text = "이름";
@@ -64,15 +79,15 @@ partial class GroupEditDialog
 
         nameTextBox.AccessibleName = "이름";
         nameTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        nameTextBox.BackColor = Color.FromArgb(16, 22, 34);
-        nameTextBox.BorderStyle = BorderStyle.FixedSingle;
-        nameTextBox.ForeColor = Color.FromArgb(239, 244, 255);
+        nameTextBox.Height = 36;
+        nameTextBox.BackColor = Theme.Surface;
+        nameTextBox.ForeColor = Theme.Text;
         nameTextBox.Margin = Padding.Empty;
         nameTextBox.Name = "nameTextBox";
         nameTextBox.TabIndex = 0;
 
         activityLabel.Dock = DockStyle.Fill;
-        activityLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        activityLabel.ForeColor = Theme.Secondary;
         activityLabel.Margin = Padding.Empty;
         activityLabel.Name = "activityLabel";
         activityLabel.Text = "활동";
@@ -80,15 +95,15 @@ partial class GroupEditDialog
 
         activityTextBox.AccessibleName = "활동";
         activityTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        activityTextBox.BackColor = Color.FromArgb(16, 22, 34);
-        activityTextBox.BorderStyle = BorderStyle.FixedSingle;
-        activityTextBox.ForeColor = Color.FromArgb(239, 244, 255);
+        activityTextBox.Height = 36;
+        activityTextBox.BackColor = Theme.Surface;
+        activityTextBox.ForeColor = Theme.Text;
         activityTextBox.Margin = Padding.Empty;
         activityTextBox.Name = "activityTextBox";
         activityTextBox.TabIndex = 1;
 
         messageLabel.Dock = DockStyle.Fill;
-        messageLabel.ForeColor = Color.FromArgb(173, 187, 210);
+        messageLabel.ForeColor = Theme.Secondary;
         messageLabel.Margin = Padding.Empty;
         messageLabel.Name = "messageLabel";
         messageLabel.Text = "한마디 · 최대 60자";
@@ -96,15 +111,15 @@ partial class GroupEditDialog
 
         messageTextBox.AccessibleName = "한마디 · 최대 60자";
         messageTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        messageTextBox.BackColor = Color.FromArgb(16, 22, 34);
-        messageTextBox.BorderStyle = BorderStyle.FixedSingle;
-        messageTextBox.ForeColor = Color.FromArgb(239, 244, 255);
+        messageTextBox.Height = 36;
+        messageTextBox.BackColor = Theme.Surface;
+        messageTextBox.ForeColor = Theme.Text;
         messageTextBox.Margin = Padding.Empty;
         messageTextBox.Name = "messageTextBox";
         messageTextBox.TabIndex = 2;
 
         errorLabel.Dock = DockStyle.Fill;
-        errorLabel.ForeColor = Color.FromArgb(255, 174, 180);
+        errorLabel.ForeColor = Theme.Danger;
         errorLabel.Margin = Padding.Empty;
         errorLabel.Name = "errorLabel";
         errorLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -118,10 +133,10 @@ partial class GroupEditDialog
         buttonLayout.Controls.Add(cancelButton);
         buttonLayout.Controls.Add(saveButton);
 
-        saveButton.BackColor = Color.FromArgb(43, 60, 100);
+        saveButton.BackColor = Theme.Hover;
         saveButton.FlatAppearance.BorderSize = 0;
         saveButton.FlatStyle = FlatStyle.Flat;
-        saveButton.ForeColor = Color.FromArgb(239, 244, 255);
+        saveButton.ForeColor = Theme.Text;
         saveButton.Margin = new Padding(0, 0, 8, 0);
         saveButton.Name = "saveButton";
         saveButton.Size = new Size(86, 34);
@@ -130,11 +145,11 @@ partial class GroupEditDialog
         saveButton.UseVisualStyleBackColor = false;
         saveButton.Click += SaveButton_Click;
 
-        cancelButton.BackColor = Color.FromArgb(37, 52, 82);
+        cancelButton.BackColor = Theme.Surface;
         cancelButton.DialogResult = DialogResult.Cancel;
         cancelButton.FlatAppearance.BorderSize = 0;
         cancelButton.FlatStyle = FlatStyle.Flat;
-        cancelButton.ForeColor = Color.FromArgb(239, 244, 255);
+        cancelButton.ForeColor = Theme.Text;
         cancelButton.Margin = Padding.Empty;
         cancelButton.Name = "cancelButton";
         cancelButton.Size = new Size(86, 34);
@@ -146,10 +161,10 @@ partial class GroupEditDialog
         CancelButton = cancelButton;
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
-        BackColor = Color.FromArgb(27, 38, 57);
-        ClientSize = new Size(470, 242);
-        Font = new Font("Segoe UI", 10F);
-        FormBorderStyle = FormBorderStyle.FixedDialog;
+        BackColor = Theme.Background;
+        ClientSize = new Size(450, 278);
+        Font = new Font(Theme.FontFamily, 10F);
+        FormBorderStyle = FormBorderStyle.None;
         MaximizeBox = false;
         MinimizeBox = false;
         Name = "GroupEditDialog";
