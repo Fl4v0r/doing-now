@@ -27,6 +27,14 @@ Detection uses process names and input idle time. Window titles, document conten
 
 Windows screenshots will be added to [docs/screenshots](docs/screenshots) after the app has been run and verified on Windows.
 
+## Download and run
+
+1. Once `v0.1.0` is published on [GitHub Releases](https://github.com/Fl4v0r/doing-now/releases), download `DoingNow-v0.1.0-win-x64.zip` from **Assets**.
+2. Extract the ZIP on Windows 11 x64 and run `DoingNow.exe`.
+3. Set a nickname on first launch. To quit, choose **Exit** from the DoingNow menu in the Windows notification area.
+
+The distribution includes the .NET Desktop Runtime. The ZIP and executable were cross-built and checked on macOS. Windows runtime verification is still pending.
+
 ## Requirements and setup
 
 The project uses C#, .NET 10, Windows Forms, Win32 APIs, and local JSON. To build from source, use Windows 11, the .NET 10 SDK, and Visual Studio 2026 with the **.NET desktop development** workload.

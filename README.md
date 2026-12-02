@@ -27,6 +27,14 @@ DoingNow는 현재 사용 중인 프로그램을 보여주고 짧은 상태 메�
 
 Windows에서 앱을 실행하고 검증한 후 실제 스크린샷을 [docs/screenshots](docs/screenshots)에 추가합니다.
 
+## 다운로드 및 실행
+
+1. [GitHub Releases](https://github.com/Fl4v0r/doing-now/releases)에서 `v0.1.0`이 공개되면 **Assets**의 `DoingNow-v0.1.0-win-x64.zip`을 다운로드합니다.
+2. Windows 11 x64에서 ZIP을 압축 해제하고 `DoingNow.exe`를 실행합니다.
+3. 처음 실행할 때 닉네임을 설정합니다. 앱을 종료하려면 Windows 알림 영역의 DoingNow 메뉴에서 **완전 종료**를 선택합니다.
+
+배포 파일에는 .NET Desktop Runtime이 포함됩니다. ZIP과 실행 파일은 macOS에서 교차 빌드하고 확인했으며, 실제 Windows 실행 검증은 남아 있습니다.
+
 ## 시스템 요구사항 및 설치
 
 C#, .NET 10, Windows Forms, Win32 API, 로컬 JSON을 사용합니다. 소스에서 빌드하려면 Windows 11, .NET 10 SDK, **.NET 데스크톱 개발** 워크로드를 설치한 Visual Studio 2026이 필요합니다.
