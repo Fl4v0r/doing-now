@@ -12,13 +12,11 @@ public partial class MainForm
 
     private void WireSettingsControls()
     {
-        settingsView.NicknameSubmitted += SettingsView_NicknameSubmitted;
-        settingsView.ModeChanged += SettingsView_ModeChanged;
-        settingsView.OverlayChanged += SettingsView_OverlayChanged;
-        settingsView.DefaultPositionRequested += SettingsView_DefaultPositionRequested;
-        settingsView.ResetRequested += SettingsView_ResetRequested;
-        overlayVisibleCheckBox.CheckedChanged += OverlayPreferences_Changed;
-        overlayTopMostCheckBox.CheckedChanged += OverlayPreferences_Changed;
+        details.Settings.NicknameEditRequested += SettingsView_NicknameEditRequested;
+        details.Settings.ModeChanged += SettingsView_ModeChanged;
+        details.Settings.OverlayChanged += SettingsView_OverlayChanged;
+        details.Settings.DefaultPositionRequested += SettingsView_DefaultPositionRequested;
+        details.Settings.ResetRequested += SettingsView_ResetRequested;
     }
 
     private void LoadLocalData()
@@ -28,20 +26,23 @@ public partial class MainForm
         activityState.Reset();
         activityState.SetMode(appSettings.Mode);
         activityState.SetMessage(messageStorage.Load());
-        dashboardView.ClearManualActivity();
-        dashboardView.MessageDraft = activityState.Message;
+        messageInput.Text = activityState.Message;
+        UpdateSendButton();
+
         activityHistory = new ActivityHistoryService(
             new LocalStorageService(Path.Combine(DataDirectory, "activity-history.json")), TimeZoneInfo.Local);
         UnsubscribeFromGroupService();
         groupService = new GroupService(new LocalStorageService(Path.Combine(DataDirectory, "groups.json")));
-        groupsView.Bind(groupService);
-        groupsView.ShowOwnState(activityState);
+        details.Groups.Bind(groupService);
+        details.Groups.ShowOwnState(activityState);
         groupService.Changed += GroupService_Changed;
+
         ApplyNickname();
         SyncSettingsControls();
+        RefreshWidgetGroups();
     }
 
-    private bool EnsureNickname()
+    private bool EnsureNickname(IWin32Window? owner = null)
     {
         if (appSettings.Nickname.Length > 0)
         {
@@ -49,7 +50,7 @@ public partial class MainForm
         }
 
         using var dialog = new GroupEditDialog();
-        return dialog.EditName(this, "닉네임 설정", string.Empty, SaveNickname, "닉네임") == DialogResult.OK;
+        return dialog.EditName(owner ?? this, "닉네임 설정", string.Empty, SaveNickname, "닉네임") == DialogResult.OK;
     }
 
     private string? SaveNickname(string text)
@@ -73,9 +74,9 @@ public partial class MainForm
 
     private void ApplyNickname()
     {
-        settingsView.ShowNickname(appSettings.Nickname);
-        groupsView.ShowOwnName(appSettings.Nickname);
-        overlay?.ShowOwnName(appSettings.Nickname);
+        details.Settings.ShowNickname(appSettings.Nickname);
+        details.Groups.ShowOwnName(appSettings.Nickname);
+        ShowOwnState();
     }
 
     private void SyncSettingsControls()
@@ -83,10 +84,20 @@ public partial class MainForm
         syncingControls = true;
         try
         {
-            dashboardView.SetMode(appSettings.Mode);
-            overlayVisibleCheckBox.Checked = overlayPreferences.Visible;
-            overlayTopMostCheckBox.Checked = overlayPreferences.TopMost;
-            settingsView.ShowOptions(appSettings.Mode, overlayPreferences);
+            TopMost = overlayPreferences.TopMost;
+            pinButton.SetSelected(TopMost);
+            string pinLabel = TopMost ? "항상 위에 · 켜짐" : "항상 위에 · 꺼짐";
+            pinButton.AccessibleName = pinLabel;
+            hints.SetToolTip(pinButton, pinLabel);
+            string modeLabel = appSettings.Mode switch
+            {
+                ActivityMode.Manual => "활동 표시 · 수동 입력",
+                ActivityMode.Hidden => "활동 표시 · 꺼짐",
+                _ => "활동 표시 · 자동 감지"
+            };
+            modeButton.AccessibleName = modeLabel;
+            hints.SetToolTip(modeButton, modeLabel);
+            details.Settings.ShowOptions(appSettings.Mode, overlayPreferences);
         }
         finally
         {
@@ -94,13 +105,16 @@ public partial class MainForm
         }
     }
 
-    private void SettingsView_NicknameSubmitted(object? sender, EventArgs e)
+    private void SettingsView_NicknameEditRequested(object? sender, EventArgs e)
     {
-        string? error = SaveNickname(settingsView.NicknameText);
-        settingsView.ShowFeedback(error ?? "닉네임을 저장했습니다.", error is not null);
+        using var dialog = new GroupEditDialog();
+        if (dialog.EditName(details, "닉네임 변경", appSettings.Nickname, SaveNickname, "닉네임") == DialogResult.OK)
+        {
+            details.Settings.ShowFeedback("닉네임을 저장했습니다.");
+        }
     }
 
-    private void ChangeActivityMode(ActivityMode mode)
+    private void ChangeActivityMode(ActivityMode mode, IWin32Window? owner = null)
     {
         if (syncingControls || appSettings.Mode == mode)
         {
@@ -112,86 +126,67 @@ public partial class MainForm
         activityState.SetMode(mode);
         RefreshActivity();
         SyncSettingsControls();
-        settingsView.ShowFeedback(saved ? null : "활동 표시 방식을 저장하지 못했습니다.", !saved);
-        if (!saved && dashboardView.Visible)
+        details.Settings.ShowFeedback(saved ? null : "활동 표시 방식을 저장하지 못했습니다.", !saved);
+        if (!saved && !details.Settings.Visible)
         {
-            MessageBox.Show(this, "활동 표시 방식을 저장하지 못했습니다.", "설정",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            PromptDialog.Alert(owner ?? this, "설정", "활동 표시 방식을 저장하지 못했습니다.");
         }
     }
 
-    private void SettingsView_ModeChanged(object? sender, EventArgs e)
-    {
-        ChangeActivityMode(settingsView.SelectedMode);
-    }
+    private void SettingsView_ModeChanged(object? sender, EventArgs e) => ChangeActivityMode(details.Settings.SelectedMode);
+    private void SettingsView_OverlayChanged(object? sender, EventArgs e) => ChangeTopMost(details.Settings.OverlayTopMost);
 
-    private void OverlayPreferences_Changed(object? sender, EventArgs e)
+    private void ChangeTopMost(bool topMost)
     {
-        ChangeOverlayOptions(overlayVisibleCheckBox.Checked, overlayTopMostCheckBox.Checked);
-    }
-
-    private void SettingsView_OverlayChanged(object? sender, EventArgs e)
-    {
-        ChangeOverlayOptions(settingsView.OverlayVisible, settingsView.OverlayTopMost);
-    }
-
-    private void ChangeOverlayOptions(bool visible, bool topMost)
-    {
-        if (syncingControls)
+        if (syncingControls || overlayPreferences.TopMost == topMost)
         {
             return;
         }
 
-        overlayPreferences = overlayPreferences with { Visible = visible, TopMost = topMost };
-        ApplyOverlayPreferences();
+        overlayPreferences = overlayPreferences with { TopMost = topMost };
         SaveOverlayPreferences();
     }
 
     private void SettingsView_DefaultPositionRequested(object? sender, EventArgs e)
     {
         overlayPreferences = overlayPreferences with { X = null, Y = null };
-        if (overlay?.Visible == true)
-        {
-            overlay.MoveToDefaultPosition();
-        }
+        RestoreWidgetPosition();
         SaveOverlayPreferences();
     }
 
     private void SaveOverlayPreferences()
     {
         bool saved = overlayStorage.TrySave(overlayPreferences);
-        overlayFeedbackLabel.Text = saved ? string.Empty : "오버레이 설정 저장 실패";
-        settingsView.ShowFeedback(saved ? null : "오버레이 설정을 저장하지 못했습니다.", !saved);
+        details.Settings.ShowFeedback(saved ? null : "위젯 설정을 저장하지 못했습니다.", !saved);
+        localLabel.Text = saved || details.Settings.Visible ? "로컬 전용" : "위젯 설정 저장 실패";
         SyncSettingsControls();
     }
 
     private void SettingsView_ResetRequested(object? sender, EventArgs e)
     {
-        if (MessageBox.Show(this, "닉네임, 한마디, 그룹, 활동 기록과 설정을 모두 초기화하시겠습니까?",
-                "모든 데이터 초기화", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+        if (!PromptDialog.Confirm(details, "모든 데이터 초기화",
+                "닉네임, 한마디, 그룹, 활동 기록과 설정을 모두 초기화하시겠습니까?", "초기화"))
         {
             return;
         }
 
         if (!DataResetService.TryReset(DataDirectory, out string? remainingDirectory))
         {
-            settingsView.ShowFeedback("데이터를 초기화하지 못했습니다.", error: true);
+            details.Settings.ShowFeedback("데이터를 초기화하지 못했습니다.", error: true);
             return;
         }
 
         activityTimer.Stop();
-        DisposeOverlay();
         LoadLocalData();
-        overlayFeedbackLabel.Text = string.Empty;
-        settingsView.ShowFeedback("데이터를 초기화했습니다.");
+        RestoreWidgetPosition();
+        localLabel.Text = "로컬 전용";
+        details.Settings.ShowFeedback("데이터를 초기화했습니다.");
         if (remainingDirectory is not null)
         {
-            MessageBox.Show(this, $"이전 데이터 일부가 이 폴더에 남아 있습니다.\n{remainingDirectory}",
-                "데이터 초기화", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            PromptDialog.Alert(details, "데이터 초기화", $"이전 데이터 일부가 이 폴더에 남아 있습니다.\r\n{remainingDirectory}");
         }
 
-        if (!EnsureNickname())
+        if (!EnsureNickname(details))
         {
             ExitApplication();
             return;
@@ -201,15 +196,8 @@ public partial class MainForm
         activityTimer.Start();
     }
 
-    private void TrayShowItem_Click(object? sender, EventArgs e)
-    {
-        ShowMainWindow();
-    }
-
-    private void TrayIcon_DoubleClick(object? sender, EventArgs e)
-    {
-        ShowMainWindow();
-    }
+    private void TrayShowItem_Click(object? sender, EventArgs e) => ShowMainWindow();
+    private void TrayIcon_DoubleClick(object? sender, EventArgs e) => ShowMainWindow();
 
     private void ShowMainWindow()
     {
@@ -221,10 +209,7 @@ public partial class MainForm
         Activate();
     }
 
-    private void TrayExitItem_Click(object? sender, EventArgs e)
-    {
-        ExitApplication();
-    }
+    private void TrayExitItem_Click(object? sender, EventArgs e) => ExitApplication();
 
     private void ExitApplication()
     {

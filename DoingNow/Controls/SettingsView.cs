@@ -11,26 +11,23 @@ public partial class SettingsView : UserControl
         modePicker.SelectedIndex = 0;
     }
 
-    internal event EventHandler? NicknameSubmitted;
+    internal event EventHandler? NicknameEditRequested;
     internal event EventHandler? ModeChanged;
     internal event EventHandler? OverlayChanged;
     internal event EventHandler? DefaultPositionRequested;
     internal event EventHandler? ResetRequested;
 
-    internal string NicknameText => nicknameBox.Text;
     internal ActivityMode SelectedMode => modePicker.SelectedIndex < 0 ? ActivityMode.Automatic : (ActivityMode)modePicker.SelectedIndex;
-    internal bool OverlayVisible => overlayVisibleCheckBox.Checked;
     internal bool OverlayTopMost => overlayTopMostCheckBox.Checked;
 
     internal void ShowNickname(string nickname)
     {
-        nicknameBox.Text = nickname;
+        nicknameValueLabel.Text = nickname;
     }
 
     internal void ShowOptions(ActivityMode mode, OverlayPreferences overlay)
     {
         modePicker.SelectedIndex = (int)mode;
-        overlayVisibleCheckBox.Checked = overlay.Visible;
         overlayTopMostCheckBox.Checked = overlay.TopMost;
         positionValueLabel.Text = overlay.X is int x && overlay.Y is int y
             ? $"저장 위치  ·  X {x}, Y {y}"
@@ -43,9 +40,9 @@ public partial class SettingsView : UserControl
         feedbackLabel.Text = text ?? string.Empty;
     }
 
-    private void NicknameSaveButton_Click(object? sender, EventArgs e)
+    private void NicknameEditButton_Click(object? sender, EventArgs e)
     {
-        NicknameSubmitted?.Invoke(this, EventArgs.Empty);
+        NicknameEditRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void ModePicker_SelectedIndexChanged(object? sender, EventArgs e)

@@ -11,8 +11,7 @@ internal static class Program
         using var instance = new Mutex(true, @"Local\DoingNow.WinForms", out bool created);
         if (!created)
         {
-            MessageBox.Show("DoingNow가 이미 실행 중입니다. 알림 영역에서 메인 창을 열 수 있습니다.",
-                "DoingNow", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            PromptDialog.Alert(null, "DoingNow", "이미 실행 중입니다. 알림 영역에서 위젯을 다시 열 수 있습니다.");
             return;
         }
 

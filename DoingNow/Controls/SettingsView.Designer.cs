@@ -12,13 +12,12 @@ partial class SettingsView
     private Label overlayLabel = null!;
     private Label positionLabel = null!;
     private Label resetLabel = null!;
-    private ThemeInput nicknameBox = null!;
+    private Label nicknameValueLabel = null!;
     private ThemeComboBox modePicker = null!;
-    private ThemeCheckBox overlayVisibleCheckBox = null!;
     private ThemeCheckBox overlayTopMostCheckBox = null!;
     private Label positionValueLabel = null!;
     private Label feedbackLabel = null!;
-    private ThemeButton nicknameSaveButton = null!;
+    private ThemeButton nicknameEditButton = null!;
     private ThemeButton defaultPositionButton = null!;
     private ThemeButton resetButton = null!;
 
@@ -33,13 +32,12 @@ partial class SettingsView
         overlayLabel = new Label();
         positionLabel = new Label();
         resetLabel = new Label();
-        nicknameBox = new ThemeInput();
+        nicknameValueLabel = new Label();
         modePicker = new ThemeComboBox();
-        overlayVisibleCheckBox = new ThemeCheckBox();
         overlayTopMostCheckBox = new ThemeCheckBox();
         positionValueLabel = new Label();
         feedbackLabel = new Label();
-        nicknameSaveButton = new ThemeButton();
+        nicknameEditButton = new ThemeButton();
         defaultPositionButton = new ThemeButton();
         resetButton = new ThemeButton();
 
@@ -95,14 +93,14 @@ partial class SettingsView
         overlayLabel.ForeColor = Theme.Secondary;
         overlayLabel.Margin = Padding.Empty;
         overlayLabel.Name = "overlayLabel";
-        overlayLabel.Text = "오버레이";
+        overlayLabel.Text = "위젯";
         overlayLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         positionLabel.Dock = DockStyle.Fill;
         positionLabel.ForeColor = Theme.Secondary;
         positionLabel.Margin = Padding.Empty;
         positionLabel.Name = "positionLabel";
-        positionLabel.Text = "오버레이 위치";
+        positionLabel.Text = "위젯 위치";
         positionLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         resetLabel.Dock = DockStyle.Fill;
@@ -121,17 +119,16 @@ partial class SettingsView
         nicknameEditor.Margin = Padding.Empty;
         nicknameEditor.Name = "nicknameEditor";
         nicknameEditor.TabIndex = 0;
-        nicknameEditor.Controls.Add(nicknameBox, 0, 0);
-        nicknameEditor.Controls.Add(nicknameSaveButton, 1, 0);
+        nicknameEditor.Controls.Add(nicknameValueLabel, 0, 0);
+        nicknameEditor.Controls.Add(nicknameEditButton, 1, 0);
 
-        nicknameBox.AccessibleName = "닉네임";
-        nicknameBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        nicknameBox.Height = 36;
-        nicknameBox.BackColor = Theme.Surface;
-        nicknameBox.ForeColor = Theme.Text;
-        nicknameBox.Margin = new Padding(0, 0, 8, 0);
-        nicknameBox.Name = "nicknameBox";
-        nicknameBox.TabIndex = 0;
+        nicknameValueLabel.AutoEllipsis = true;
+        nicknameValueLabel.Dock = DockStyle.Fill;
+        nicknameValueLabel.ForeColor = Theme.Text;
+        nicknameValueLabel.Margin = new Padding(0, 0, 8, 0);
+        nicknameValueLabel.Name = "nicknameValueLabel";
+        nicknameValueLabel.TextAlign = ContentAlignment.MiddleLeft;
+        nicknameValueLabel.UseMnemonic = false;
 
         modePicker.AccessibleName = "활동 표시 방식";
         modePicker.Anchor = AnchorStyles.Left;
@@ -153,16 +150,8 @@ partial class SettingsView
         overlayOptions.Padding = new Padding(0, 12, 0, 0);
         overlayOptions.TabIndex = 2;
         overlayOptions.WrapContents = false;
-        overlayOptions.Controls.Add(overlayVisibleCheckBox);
         overlayOptions.Controls.Add(overlayTopMostCheckBox);
 
-        overlayVisibleCheckBox.AutoSize = true;
-        overlayVisibleCheckBox.ForeColor = Theme.Text;
-        overlayVisibleCheckBox.Margin = new Padding(0, 0, 18, 0);
-        overlayVisibleCheckBox.Name = "overlayVisibleCheckBox";
-        overlayVisibleCheckBox.TabIndex = 0;
-        overlayVisibleCheckBox.Text = "표시";
-        overlayVisibleCheckBox.CheckedChanged += OverlayCheckBox_CheckedChanged;
 
         overlayTopMostCheckBox.AutoSize = true;
         overlayTopMostCheckBox.ForeColor = Theme.Text;
@@ -191,17 +180,13 @@ partial class SettingsView
         positionValueLabel.Name = "positionValueLabel";
         positionValueLabel.TextAlign = ContentAlignment.MiddleLeft;
 
-        nicknameSaveButton.BackColor = Theme.Hover;
-        nicknameSaveButton.Dock = DockStyle.Fill;
-        nicknameSaveButton.FlatAppearance.BorderSize = 0;
-        nicknameSaveButton.FlatStyle = FlatStyle.Flat;
-        nicknameSaveButton.ForeColor = Theme.Text;
-        nicknameSaveButton.Margin = new Padding(0, 6, 0, 6);
-        nicknameSaveButton.Name = "nicknameSaveButton";
-        nicknameSaveButton.TabIndex = 1;
-        nicknameSaveButton.Text = "저장";
-        nicknameSaveButton.UseVisualStyleBackColor = false;
-        nicknameSaveButton.Click += NicknameSaveButton_Click;
+        nicknameEditButton.BackColor = Theme.Hover;
+        nicknameEditButton.Dock = DockStyle.Fill;
+        nicknameEditButton.ForeColor = Theme.Text;
+        nicknameEditButton.Margin = new Padding(0, 6, 0, 6);
+        nicknameEditButton.Name = "nicknameEditButton";
+        nicknameEditButton.Text = "변경";
+        nicknameEditButton.Click += NicknameEditButton_Click;
 
         defaultPositionButton.BackColor = Theme.Surface;
         defaultPositionButton.Dock = DockStyle.Fill;

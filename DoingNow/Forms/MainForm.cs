@@ -1,9 +1,10 @@
 using DoingNow.Models;
 using DoingNow.Services;
+using DoingNow.Utilities;
 
 namespace DoingNow.Forms;
 
-public partial class MainForm : Form
+public partial class MainForm : FramelessForm
 {
     private static readonly string DataDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DoingNow");
@@ -12,29 +13,40 @@ public partial class MainForm : Form
     private readonly ActivityDetectionService activityDetection = new();
     private readonly MessageStorage messageStorage = new(Path.Combine(DataDirectory, "message.json"));
     private readonly LocalStorageService overlayStorage = new(Path.Combine(DataDirectory, "overlay.json"));
+    private readonly DetailsForm details;
     private OverlayPreferences overlayPreferences = new();
-    private OverlayForm? overlay;
     private GroupService? groupService;
     private ActivityHistoryService? activityHistory;
-    private bool showingStatistics;
+    private bool changingGroupPicker;
 
     public MainForm()
     {
         InitializeComponent();
-        dashboardView.ModeChanged += DashboardView_ModeChanged;
-        dashboardView.ManualActivitySubmitted += DashboardView_ManualActivitySubmitted;
-        dashboardView.MessageSubmitted += DashboardView_MessageSubmitted;
-        dashboardView.MessageDeleted += DashboardView_MessageDeleted;
-        activityReportView.ReportDateChanged += ActivityReportView_ReportDateChanged;
-        activityReportView.DeleteRequested += ActivityReportView_DeleteRequested;
+        details = new DetailsForm();
+        EnableDrag(brandLabel);
+        EnableDrag(brandDot);
+        PositionCommitted += Widget_PositionCommitted;
+        messageInput.TextChanged += (_, _) => UpdateSendButton();
+        details.Report.ReportDateChanged += ActivityReportView_ReportDateChanged;
+        details.Report.DeleteRequested += ActivityReportView_DeleteRequested;
         activityState.Changed += ActivityState_Changed;
         WireSettingsControls();
+    }
+
+    protected override int CornerRadius => Theme.WindowRadius;
+    protected override bool ShowWithoutActivation => true;
+
+    protected override void OnLoad(EventArgs e)
+    {
+        LoadLocalData();
+        RestoreWidgetPosition();
+        base.OnLoad(e);
     }
 
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        LoadLocalData();
+        RestoreWidgetPosition();
         if (!EnsureNickname())
         {
             ExitApplication();
@@ -43,7 +55,6 @@ public partial class MainForm : Form
 
         trayIcon.Icon = SystemIcons.Application;
         trayIcon.Visible = true;
-        ApplyOverlayPreferences();
         RefreshActivity();
         activityTimer.Start();
     }
@@ -60,6 +71,7 @@ public partial class MainForm : Form
         if (!exitRequested && trayIcon.Visible && e.CloseReason == CloseReason.UserClosing)
         {
             e.Cancel = true;
+            details.Hide();
             Hide();
             return;
         }
@@ -68,8 +80,7 @@ public partial class MainForm : Form
             e.CloseReason == CloseReason.UserClosing)
         {
             ShowMainWindow();
-            e.Cancel = MessageBox.Show(this, "활동 기록을 저장하지 못했습니다. 종료하시겠습니까?", "활동 기록",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+            e.Cancel = !PromptDialog.Confirm(this, "활동 기록 저장 실패", "활동 기록을 저장하지 못했습니다. 종료하시겠습니까?", "종료");
         }
 
         if (e.Cancel)
@@ -83,12 +94,29 @@ public partial class MainForm : Form
         }
     }
 
+    private Size PreferredWidgetSize => new(LogicalToDeviceUnits(Theme.WidgetWidth), LogicalToDeviceUnits(Theme.WidgetHeight));
+
+    private void RestoreWidgetPosition()
+    {
+        Point? point = overlayPreferences.X is int x && overlayPreferences.Y is int y ? new Point(x, y) : null;
+        Screen screen = point is Point saved
+            ? Screen.FromPoint(saved)
+            : Screen.PrimaryScreen ?? Screen.FromPoint(Point.Empty);
+        PlaceOnScreen(screen, point, PreferredWidgetSize);
+    }
+
+    private void Widget_PositionCommitted(object? sender, EventArgs e)
+    {
+        overlayPreferences = overlayPreferences with { X = Left, Y = Top };
+        SaveOverlayPreferences();
+    }
+
     private void ActivityTimer_Tick(object? sender, EventArgs e)
     {
         RefreshActivity();
-        if (overlay?.Visible == true)
+        if (Visible && WindowState == FormWindowState.Normal && !IsDragging)
         {
-            overlay.KeepOnScreen();
+            PlaceOnScreen(Screen.FromRectangle(Bounds), Location, PreferredWidgetSize);
         }
     }
 
@@ -106,41 +134,31 @@ public partial class MainForm : Form
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
         activityHistory?.Observe(recordedProgram, now, awayOverrun);
-        dashboardView.ShowState(activityState);
+        ShowOwnState();
         RefreshReports(now);
     }
 
     private void RefreshReports(DateTimeOffset now)
     {
-        if (activityHistory is not ActivityHistoryService history)
+        if (activityHistory is not ActivityHistoryService history || !details.ShowsReport)
         {
             return;
         }
 
-        if (dashboardView.Visible)
-        {
-            dashboardView.ShowToday(history.GetDayReport(history.GetLocalDate(now), now));
-        }
-        if (activityReportView.Visible)
-        {
-            ActivityDayReport report = showingStatistics && activityReportView.ShowsAllTime
-                ? history.GetTotalReport(now)
-                : history.GetDayReport(activityReportView.SelectedDate, now);
-            activityReportView.ShowReport(report, showingStatistics, history.SaveFailed);
-        }
+        bool statistics = details.Page == DetailsPage.Statistics;
+        ActivityDayReport report = statistics && details.Report.ShowsAllTime
+            ? history.GetTotalReport(now)
+            : history.GetDayReport(details.Report.SelectedDate, now);
+        details.Report.ShowReport(report, statistics, history.SaveFailed);
     }
 
-    private void ActivityReportView_ReportDateChanged(object? sender, EventArgs e)
-    {
-        RefreshReports(DateTimeOffset.UtcNow);
-    }
+    private void ActivityReportView_ReportDateChanged(object? sender, EventArgs e) => RefreshReports(DateTimeOffset.UtcNow);
 
     private void ActivityReportView_DeleteRequested(object? sender, EventArgs e)
     {
-        DateOnly day = activityReportView.SelectedDate;
+        DateOnly day = details.Report.SelectedDate;
         if (activityHistory is not ActivityHistoryService history ||
-            MessageBox.Show(this, $"{day:yyyy-MM-dd}의 활동 기록을 삭제하시겠습니까?", "기록 삭제",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            !PromptDialog.Confirm(details, "기록 삭제", $"{day:yyyy-MM-dd}의 활동 기록을 삭제하시겠습니까?", "삭제"))
         {
             return;
         }
@@ -148,174 +166,141 @@ public partial class MainForm : Form
         DateTimeOffset now = DateTimeOffset.UtcNow;
         if (!history.DeleteDay(day, now))
         {
-            MessageBox.Show(this, "활동 기록을 삭제하지 못했습니다. 다시 시도하세요.", "활동 기록",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            PromptDialog.Alert(details, "활동 기록", "활동 기록을 삭제하지 못했습니다. 다시 시도하세요.");
         }
         RefreshReports(now);
     }
 
     private void ActivityState_Changed(object? sender, EventArgs e)
     {
-        dashboardView.ShowState(activityState);
-        groupsView.ShowOwnState(activityState);
-        overlay?.ShowState(activityState);
+        ShowOwnState();
+        details.Groups.ShowOwnState(activityState);
+        UpdateSendButton();
+    }
+
+    private void ShowOwnState()
+    {
+        bool active = activityState.ActivityName is not null;
+        memberList.ShowSelf(appSettings.Nickname, ActivityDisplayText.ForActivity(activityState),
+            ActivityDisplayText.ForMessage(activityState), active,
+            active ? ActivityDisplayText.ForDuration(activityState.Elapsed) : string.Empty);
     }
 
     private void GroupService_Changed(object? sender, EventArgs e)
     {
-        groupsView.RefreshGroups();
-        overlay?.ShowGroup(groupService?.SelectedGroup);
+        details.Groups.RefreshGroups();
+        RefreshWidgetGroups();
     }
 
     private void UnsubscribeFromGroupService()
     {
-        if (groupService is not null)
+        if (groupService is not null) groupService.Changed -= GroupService_Changed;
+    }
+
+    private sealed record GroupChoice(Group? Group)
+    {
+        public override string ToString() => Group?.Name ?? "선택할 로컬 그룹 없음";
+    }
+
+    private void RefreshWidgetGroups()
+    {
+        Group? selected = groupService?.SelectedGroup;
+        changingGroupPicker = true;
+        groupPicker.BeginUpdate();
+        try
         {
-            groupService.Changed -= GroupService_Changed;
+            groupPicker.Items.Clear();
+            if (groupService is not null)
+            {
+                foreach (Group group in groupService.Groups)
+                {
+                    int index = groupPicker.Items.Add(new GroupChoice(group));
+                    if (group.Id == selected?.Id) groupPicker.SelectedIndex = index;
+                }
+            }
+            if (groupPicker.Items.Count == 0)
+            {
+                groupPicker.Items.Add(new GroupChoice(null));
+                groupPicker.SelectedIndex = 0;
+            }
+            groupPicker.Enabled = selected is not null;
+        }
+        finally
+        {
+            groupPicker.EndUpdate();
+            changingGroupPicker = false;
+        }
+        memberList.ShowGroup(selected);
+        ShowOwnState();
+    }
+
+    private void GroupPicker_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (!changingGroupPicker && groupPicker.SelectedItem is GroupChoice { Group: Group group } &&
+            groupService?.SelectGroup(group.Id) is string error)
+        {
+            RefreshWidgetGroups();
+            PromptDialog.Alert(this, "로컬 그룹", error);
         }
     }
 
-    private void ApplyOverlayPreferences()
+    private void UpdateSendButton() => sendButton.Enabled = messageInput.Text.Trim() != activityState.Message;
+
+    private void SendButton_Click(object? sender, EventArgs e)
     {
-        if (!overlayPreferences.Visible)
-        {
-            overlay?.Hide();
-            return;
-        }
-
-        if (overlay is null)
-        {
-            overlay = new OverlayForm();
-            overlay.PositionCommitted += Overlay_PositionCommitted;
-        }
-
-        overlay.TopMost = overlayPreferences.TopMost;
-        overlay.ShowOwnName(appSettings.Nickname);
-        overlay.ShowState(activityState);
-        overlay.ShowGroup(groupService?.SelectedGroup);
-        if (!overlay.Visible)
-        {
-            Point? location = overlayPreferences.X is int x && overlayPreferences.Y is int y
-                ? new Point(x, y)
-                : null;
-            overlay.ShowAt(location);
-        }
-    }
-
-    private void Overlay_PositionCommitted(object? sender, EventArgs e)
-    {
-        if (overlay is not null)
-        {
-            overlayPreferences = overlayPreferences with { X = overlay.Left, Y = overlay.Top };
-            SaveOverlayPreferences();
-        }
-    }
-
-    private void DisposeOverlay()
-    {
-        if (overlay is not null)
-        {
-            overlay.PositionCommitted -= Overlay_PositionCommitted;
-            overlay.Dispose();
-            overlay = null;
-        }
-    }
-
-    private void DashboardView_ModeChanged(object? sender, EventArgs e)
-    {
-        ChangeActivityMode(dashboardView.SelectedMode);
-    }
-
-    private void DashboardView_ManualActivitySubmitted(object? sender, EventArgs e)
-    {
-        if (dashboardView.ManualActivityText.Length == 0)
-        {
-            MessageBox.Show(this, "표시할 활동을 입력하세요.", "수동 입력",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-
-        activityState.SetManualActivity(dashboardView.ManualActivityText);
-    }
-
-    private void DashboardView_MessageSubmitted(object? sender, EventArgs e)
-    {
-        string message = dashboardView.MessageDraft;
+        string message = messageInput.Text.Trim();
         if (!ActivityState.IsValidMessage(message))
         {
-            MessageBox.Show(this, "한마디는 최대 60자까지 저장할 수 있습니다.", "한마디",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            PromptDialog.Alert(this, "한마디", "한마디는 최대 60자까지 저장할 수 있습니다.");
             return;
         }
-
-        SaveMessage(message);
-    }
-
-    private void DashboardView_MessageDeleted(object? sender, EventArgs e)
-    {
-        SaveMessage(string.Empty);
-    }
-
-    private void SaveMessage(string message)
-    {
         if (!messageStorage.TrySave(message))
         {
-            MessageBox.Show(this, "한마디를 저장하지 못했습니다. 다시 시도하세요.", "한마디",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            PromptDialog.Alert(this, "한마디", "한마디를 저장하지 못했습니다. 다시 시도하세요.");
             return;
         }
 
         activityState.SetMessage(message);
-        dashboardView.MessageDraft = message;
+        messageInput.Text = message;
+        UpdateSendButton();
     }
 
-    private void DashboardButton_Click(object? sender, EventArgs e)
+    private void ModeButton_Click(object? sender, EventArgs e)
     {
-        ShowPage(dashboardButton, "현재 활동과 오늘의 사용 시간을 확인합니다.");
+        autoModeItem.Checked = appSettings.Mode == ActivityMode.Automatic;
+        manualModeItem.Checked = appSettings.Mode == ActivityMode.Manual;
+        hiddenModeItem.Checked = appSettings.Mode == ActivityMode.Hidden;
+        modeMenu.Show(modeButton, Point.Empty, ToolStripDropDownDirection.AboveLeft);
     }
 
-    private void GroupsButton_Click(object? sender, EventArgs e)
-    {
-        ShowPage(groupsButton, "로컬 그룹과 테스트 구성원을 관리합니다.");
-    }
+    private void AutoModeItem_Click(object? sender, EventArgs e) => ChangeActivityMode(ActivityMode.Automatic);
+    private void HiddenModeItem_Click(object? sender, EventArgs e) => ChangeActivityMode(ActivityMode.Hidden);
 
-    private void HistoryButton_Click(object? sender, EventArgs e)
+    private void ManualModeItem_Click(object? sender, EventArgs e)
     {
-        ShowPage(historyButton, "날짜별 프로그램 사용 기록을 확인하고 삭제합니다.");
-    }
-
-    private void StatisticsButton_Click(object? sender, EventArgs e)
-    {
-        ShowPage(statisticsButton, "선택한 날짜의 총 활동 시간과 프로그램별 사용량을 확인합니다.");
-    }
-
-    private void SettingsButton_Click(object? sender, EventArgs e)
-    {
-        ShowPage(settingsButton, "프로필, 활동 표시 방식, 오버레이와 로컬 데이터를 관리합니다.");
-    }
-
-    private void ShowPage(Button selectedButton, string description)
-    {
-        foreach (Control control in sidebarLayout.Controls)
+        using var dialog = new GroupEditDialog();
+        string activity = activityState.Mode == ActivityMode.Manual ? activityState.ActivityName ?? "" : "";
+        dialog.EditName(this, "수동 활동", activity, value =>
         {
-            if (control is Button button)
-            {
-                button.BackColor = button == selectedButton
-                    ? Color.FromArgb(43, 60, 100)
-                    : sidebarLayout.BackColor;
-                button.ForeColor = button == selectedButton
-                    ? pageTitleLabel.ForeColor
-                    : pageDescriptionLabel.ForeColor;
-            }
-        }
+            if (string.IsNullOrWhiteSpace(value)) return "표시할 활동을 입력하세요.";
 
-        pageTitleLabel.Text = selectedButton.Text;
-        pageDescriptionLabel.Text = description;
-        dashboardView.Visible = selectedButton == dashboardButton;
-        groupsView.Visible = selectedButton == groupsButton;
-        showingStatistics = selectedButton == statisticsButton;
-        activityReportView.Visible = selectedButton == historyButton || showingStatistics;
-        settingsView.Visible = selectedButton == settingsButton;
+            ChangeActivityMode(ActivityMode.Manual, dialog);
+            activityState.SetManualActivity(value);
+            return null;
+        }, "현재 활동");
+    }
+
+    private void PinButton_Click(object? sender, EventArgs e) => ChangeTopMost(!overlayPreferences.TopMost);
+    private void SettingsButton_Click(object? sender, EventArgs e) => OpenDetails(DetailsPage.Settings);
+    private void GroupsButton_Click(object? sender, EventArgs e) => OpenDetails(DetailsPage.Groups);
+    private void HistoryButton_Click(object? sender, EventArgs e) => OpenDetails(DetailsPage.History);
+    private void StatisticsButton_Click(object? sender, EventArgs e) => OpenDetails(DetailsPage.Statistics);
+    private void MinimizeButton_Click(object? sender, EventArgs e) => WindowState = FormWindowState.Minimized;
+    private void CloseButton_Click(object? sender, EventArgs e) => Close();
+
+    private void OpenDetails(DetailsPage page)
+    {
+        details.Open(this, page);
         RefreshReports(DateTimeOffset.UtcNow);
     }
 }

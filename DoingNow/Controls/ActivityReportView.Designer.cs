@@ -7,6 +7,7 @@ partial class ActivityReportView
     private TableLayoutPanel toolbarLayout = null!;
     private DateTimePicker datePicker = null!;
     private ThemeButton deleteButton = null!;
+    private ThemeButton todayButton = null!;
     private ThemeCheckBox allTimeCheckBox = null!;
     private Label summaryLabel = null!;
     private Panel reportHost = null!;
@@ -25,6 +26,7 @@ partial class ActivityReportView
         toolbarLayout = new TableLayoutPanel();
         datePicker = new DateTimePicker();
         deleteButton = new ThemeButton();
+        todayButton = new ThemeButton();
         allTimeCheckBox = new ThemeCheckBox();
         summaryLabel = new Label();
         reportHost = new Panel();
@@ -57,8 +59,9 @@ partial class ActivityReportView
         reportLayout.Controls.Add(reportHost, 0, 2);
         reportLayout.Controls.Add(feedbackLabel, 0, 3);
 
-        toolbarLayout.ColumnCount = 3;
+        toolbarLayout.ColumnCount = 4;
         toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 158F));
+        toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 70F));
         toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 148F));
         toolbarLayout.RowCount = 1;
@@ -67,8 +70,9 @@ partial class ActivityReportView
         toolbarLayout.Margin = Padding.Empty;
         toolbarLayout.Name = "toolbarLayout";
         toolbarLayout.Controls.Add(datePicker, 0, 0);
-        toolbarLayout.Controls.Add(deleteButton, 2, 0);
-        toolbarLayout.Controls.Add(allTimeCheckBox, 1, 0);
+        toolbarLayout.Controls.Add(todayButton, 1, 0);
+        toolbarLayout.Controls.Add(deleteButton, 3, 0);
+        toolbarLayout.Controls.Add(allTimeCheckBox, 2, 0);
 
         datePicker.AccessibleName = "활동 조회 날짜";
         datePicker.Anchor = AnchorStyles.Left | AnchorStyles.Right;
@@ -79,6 +83,13 @@ partial class ActivityReportView
         datePicker.TabIndex = 0;
         datePicker.ValueChanged += DatePicker_ValueChanged;
 
+        todayButton.Dock = DockStyle.Fill;
+        todayButton.Margin = new Padding(6, 2, 0, 2);
+        todayButton.Name = "todayButton";
+        todayButton.TabIndex = 1;
+        todayButton.Text = "오늘";
+        todayButton.Click += TodayButton_Click;
+
         deleteButton.BackColor = Theme.DangerSurface;
         deleteButton.Dock = DockStyle.Fill;
         deleteButton.FlatAppearance.BorderSize = 0;
@@ -86,7 +97,7 @@ partial class ActivityReportView
         deleteButton.ForeColor = Theme.Text;
         deleteButton.Margin = new Padding(0, 2, 0, 2);
         deleteButton.Name = "deleteButton";
-        deleteButton.TabIndex = 1;
+        deleteButton.TabIndex = 3;
         deleteButton.Text = "이 날짜 기록 삭제";
         deleteButton.UseVisualStyleBackColor = false;
         deleteButton.Click += DeleteButton_Click;
@@ -95,7 +106,7 @@ partial class ActivityReportView
         allTimeCheckBox.ForeColor = Theme.Text;
         allTimeCheckBox.Margin = new Padding(12, 0, 0, 0);
         allTimeCheckBox.Name = "allTimeCheckBox";
-        allTimeCheckBox.TabIndex = 1;
+        allTimeCheckBox.TabIndex = 2;
         allTimeCheckBox.Text = "전체 기간";
         allTimeCheckBox.Visible = false;
         allTimeCheckBox.CheckedChanged += AllTimeCheckBox_CheckedChanged;

@@ -91,6 +91,12 @@ public partial class ActivityReportView : UserControl
         DeleteRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    private void TodayButton_Click(object? sender, EventArgs e)
+    {
+        allTimeCheckBox.Checked = false;
+        datePicker.Value = DateTime.Today;
+    }
+
     private void AllTimeCheckBox_CheckedChanged(object? sender, EventArgs e)
     {
         ReportDateChanged?.Invoke(this, EventArgs.Empty);

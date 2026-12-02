@@ -9,17 +9,17 @@ DoingNow is a Windows desktop app that shows which program you are using and let
 
 ## Features and status
 
-**Phase 6 is implemented.** You can:
+**The current source uses a widget-first UI.** DoingNow opens as a 340px-wide widget at the bottom-right of the primary screen when it has no saved position.
 
 - Detect the active program every 2.5 seconds, see how long it has been active, and show an away status after five minutes without input.
 - Choose automatic detection, enter an activity manually, or hide the activity. Automatic detection skips DoingNow itself.
-- Write, edit, or delete a status message of up to 60 characters. Saved messages are restored on restart.
-- Use the controls below the left menu to show the overlay and toggle always-on-top. It first opens at the bottom-right of the screen. Drag its title to move it. Visibility, position, and always-on-top are restored on restart. The overlay shows the same activity and message as the dashboard.
-- Open **Groups** to create, rename, delete, or select a local group. Edit test members' names, activities, and messages to update the selected group's list and overlay. Your own row follows the dashboard. Two example groups contain editable test data.
-- Open **Activity History** to see program start and end times and durations for a selected date, or delete that day's records. History records programs identified by automatic detection and excludes time away or with activity hidden.
-- Open **Statistics** for a chart of cumulative time per program for a day or for all time. The dashboard shows today's total activity time and most-used program.
-- Choose a nickname on first launch. In **Settings**, you can change your nickname and activity mode, control overlay visibility and always-on-top, and restore its default position. A local data reset returns the app to its first-launch state.
-- Closing the main window keeps DoingNow running in the Windows notification area. Double-click the tray icon or choose **Open main window** to reopen it. Choose **Exit** to save activity history and quit.
+- Edit a status message of up to 60 characters in the widget. Clear the input and press Send to delete it. Saved messages are restored on restart.
+- Drag the title to move the widget and use the pin icon to toggle always-on-top. Position and pin state are restored on restart. Use the activity icon in the footer to select automatic, manual, or hidden activity.
+- Switch groups with the local group picker. Open **Groups** in the footer to create, rename, or delete local groups and edit test members' names, activities, and messages. Your own row shows your current activity status. Example members are marked **Test**.
+- Open **Activity History** in the footer to see program start and end times and durations for a selected date, or delete that day's records. History records programs identified by automatic detection and excludes time away or with activity hidden.
+- Open **Statistics** in the footer for a chart of cumulative time per program for a day or for all time. Choose **Today** to see today's total activity time and most-used program.
+- Choose a nickname on first launch. Open **Settings** from the header to manage your nickname, activity mode, pin state, widget position, and local data reset.
+- **Minimize** sends the widget to the taskbar. **Close** and Alt+F4 send it to the Windows notification area. Double-click the tray icon or choose **Open widget** to restore it. Choose **Exit** to save activity history and quit.
 
 Detection uses process names and input idle time. Window titles, document contents, URLs, and keystrokes are outside the data collected. The nickname and activity mode, message, overlay settings, groups with their selection, and activity records are stored in `%LOCALAPPDATA%/DoingNow/` as `app-settings.json`, `message.json`, `overlay.json`, `groups.json`, and `activity-history.json`, respectively.
 
@@ -33,7 +33,7 @@ Windows screenshots will be added to [docs/screenshots](docs/screenshots) after 
 2. Extract the ZIP on Windows 11 x64 and run `DoingNow.exe`.
 3. Set a nickname on first launch. To quit, choose **Exit** from the DoingNow menu in the Windows notification area.
 
-The distribution includes the .NET Desktop Runtime. The ZIP and executable were cross-built and checked on macOS. Windows runtime verification is still pending.
+The distribution includes the .NET Desktop Runtime and the v0.1.0 interface. Build the current source to try the widget-first UI. The v0.1.0 ZIP and executable were cross-built and checked on macOS. Windows runtime verification is still pending.
 
 ## Requirements and setup
 
@@ -57,11 +57,11 @@ Running a framework-dependent build on another Windows PC requires the .NET 10 D
 | Path | Purpose |
 | --- | --- |
 | `DoingNow.sln` | Visual Studio solution |
-| `DoingNow/Forms/` | Main window, navigation, overlay, and group editor dialogs |
-| `DoingNow/Controls/` | Dashboard, groups, activity history, statistics, and settings views |
+| `DoingNow/Forms/` | Widget, details window, and custom dialogs |
+| `DoingNow/Controls/` | Themed controls, member list, groups, history, statistics, and settings views |
 | `DoingNow/Models/` | Activity mode, app and overlay settings, group, member, and activity record models |
 | `DoingNow/Services/` | Activity detection, state and group management, history and statistics, and local storage and reset |
-| `DoingNow/Utilities/` | Shared display text and overlay placement |
+| `DoingNow/Utilities/` | Design tokens, shared display text, and window placement |
 | `docs/screenshots/` | Location for verified Windows screenshots |
 | `PROGRESS.md` | Phase and verification log |
 

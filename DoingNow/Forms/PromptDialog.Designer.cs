@@ -15,11 +15,17 @@ partial class PromptDialog
     private void InitializeComponent()
     {
         promptLayout = new TableLayoutPanel();
+        promptLayout.Name = "promptLayout";
         titleLabel = new Label();
+        titleLabel.Name = "titleLabel";
         messageBox = new TextBox();
+        messageBox.Name = "messageBox";
         buttonLayout = new FlowLayoutPanel();
+        buttonLayout.Name = "buttonLayout";
         acceptButton = new ThemeButton();
+        acceptButton.Name = "acceptButton";
         cancelButton = new ThemeButton();
+        cancelButton.Name = "cancelButton";
         SuspendLayout();
 
         promptLayout.Dock = DockStyle.Fill;

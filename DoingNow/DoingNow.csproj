@@ -48,17 +48,11 @@
     <Compile Update="Forms\MainForm.Designer.cs">
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>
-    <Compile Update="Forms\OverlayForm.cs">
+    <Compile Update="Forms\DetailsForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="Forms\OverlayForm.Designer.cs">
-      <DependentUpon>OverlayForm.cs</DependentUpon>
-    </Compile>
-    <Compile Update="Controls\DashboardView.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Update="Controls\DashboardView.Designer.cs">
-      <DependentUpon>DashboardView.cs</DependentUpon>
+    <Compile Update="Forms\DetailsForm.Designer.cs">
+      <DependentUpon>DetailsForm.cs</DependentUpon>
     </Compile>
     <Folder Include="Models\;Services\;Utilities\;Resources\" />
   </ItemGroup>

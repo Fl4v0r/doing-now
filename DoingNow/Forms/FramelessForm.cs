@@ -14,6 +14,8 @@ public class FramelessForm : Form
     public FramelessForm()
     {
         FormBorderStyle = FormBorderStyle.None;
+        ControlBox = false;
+        MaximizeBox = false;
         DoubleBuffered = true;
         BackColor = Theme.Background;
     }
@@ -21,6 +23,16 @@ public class FramelessForm : Form
     protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); RoundWindow(); }
     protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); RoundWindow(); }
     protected override void OnDpiChanged(DpiChangedEventArgs e) { base.OnDpiChanged(e); RoundWindow(); }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == (Keys.Alt | Keys.F4))
+        {
+            Close();
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
 
     private void RoundWindow()
     {
