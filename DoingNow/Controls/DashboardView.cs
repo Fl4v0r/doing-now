@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using DoingNow.Models;
 using DoingNow.Services;
+using DoingNow.Utilities;
 
 namespace DoingNow.Controls;
 
@@ -35,18 +36,13 @@ public partial class DashboardView : UserControl
 
     internal void ShowState(ActivityState state)
     {
-        activityValueLabel.Text = state.ActivityName ?? (state.Mode switch
-        {
-            ActivityMode.Hidden => "표시 꺼짐",
-            ActivityMode.Manual => "활동을 입력하세요",
-            _ => state.IsAway ? "자리 비움" : "감지 대기 중"
-        });
+        activityValueLabel.Text = ActivityDisplayText.ForActivity(state);
 
         TimeSpan elapsed = state.Elapsed;
         durationValueLabel.Text = state.ActivityName is null
             ? "—"
             : $"{(long)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
-        messageValueLabel.Text = state.Message.Length == 0 ? "등록된 한마디 없음" : state.Message;
+        messageValueLabel.Text = ActivityDisplayText.ForMessage(state);
     }
 
     private void ModeComboBox_SelectedIndexChanged(object? sender, EventArgs e)

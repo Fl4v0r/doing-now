@@ -5,10 +5,15 @@ namespace DoingNow.Forms;
 
 public partial class MainForm : Form
 {
+    private static readonly string DataDirectory = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DoingNow");
+
     private readonly ActivityState activityState = new();
     private readonly ActivityDetectionService activityDetection = new();
-    private readonly MessageStorage messageStorage = new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DoingNow", "message.json"));
+    private readonly MessageStorage messageStorage = new(Path.Combine(DataDirectory, "message.json"));
+    private readonly LocalStorageService overlayStorage = new(Path.Combine(DataDirectory, "overlay.json"));
+    private OverlayPreferences overlayPreferences = new();
+    private OverlayForm? overlay;
 
     public MainForm()
     {
@@ -25,6 +30,12 @@ public partial class MainForm : Form
         base.OnShown(e);
         activityState.SetMessage(messageStorage.Load());
         dashboardView.MessageDraft = activityState.Message;
+        overlayPreferences = overlayStorage.Load<OverlayPreferences>() ?? new OverlayPreferences();
+        overlayVisibleCheckBox.Checked = overlayPreferences.Visible;
+        overlayTopMostCheckBox.Checked = overlayPreferences.TopMost;
+        overlayVisibleCheckBox.CheckedChanged += OverlayPreferences_Changed;
+        overlayTopMostCheckBox.CheckedChanged += OverlayPreferences_Changed;
+        ApplyOverlayPreferences();
         RefreshActivity();
         activityTimer.Start();
     }
@@ -32,6 +43,10 @@ public partial class MainForm : Form
     private void ActivityTimer_Tick(object? sender, EventArgs e)
     {
         RefreshActivity();
+        if (overlay?.Visible == true)
+        {
+            overlay.KeepOnScreen();
+        }
     }
 
     private void RefreshActivity()
@@ -48,6 +63,70 @@ public partial class MainForm : Form
     private void ActivityState_Changed(object? sender, EventArgs e)
     {
         dashboardView.ShowState(activityState);
+        overlay?.ShowState(activityState);
+    }
+
+    private void OverlayPreferences_Changed(object? sender, EventArgs e)
+    {
+        overlayPreferences = overlayPreferences with
+        {
+            Visible = overlayVisibleCheckBox.Checked,
+            TopMost = overlayTopMostCheckBox.Checked
+        };
+        ApplyOverlayPreferences();
+        SaveOverlayPreferences();
+    }
+
+    private void ApplyOverlayPreferences()
+    {
+        if (!overlayPreferences.Visible)
+        {
+            overlay?.Hide();
+            return;
+        }
+
+        if (overlay is null)
+        {
+            overlay = new OverlayForm();
+            overlay.PositionCommitted += Overlay_PositionCommitted;
+        }
+
+        overlay.TopMost = overlayPreferences.TopMost;
+        overlay.ShowState(activityState);
+        if (!overlay.Visible)
+        {
+            Point? location = overlayPreferences.X is int x && overlayPreferences.Y is int y
+                ? new Point(x, y)
+                : null;
+            overlay.ShowAt(location);
+        }
+    }
+
+    private void Overlay_PositionCommitted(object? sender, EventArgs e)
+    {
+        SaveOverlayPreferences();
+    }
+
+    private void SaveOverlayPreferences()
+    {
+        if (overlay is not null)
+        {
+            overlayPreferences = overlayPreferences with { X = overlay.Left, Y = overlay.Top };
+        }
+
+        overlayFeedbackLabel.Text = overlayStorage.TrySave(overlayPreferences)
+            ? string.Empty
+            : "오버레이 설정 저장 실패";
+    }
+
+    private void DisposeOverlay()
+    {
+        if (overlay is not null)
+        {
+            overlay.PositionCommitted -= Overlay_PositionCommitted;
+            overlay.Dispose();
+            overlay = null;
+        }
     }
 
     private void DashboardView_ModeChanged(object? sender, EventArgs e)

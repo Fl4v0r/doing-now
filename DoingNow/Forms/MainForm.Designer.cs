@@ -14,6 +14,9 @@ partial class MainForm
     private Button historyButton = null!;
     private Button statisticsButton = null!;
     private Button settingsButton = null!;
+    private CheckBox overlayVisibleCheckBox = null!;
+    private CheckBox overlayTopMostCheckBox = null!;
+    private Label overlayFeedbackLabel = null!;
     private TableLayoutPanel pageLayout = null!;
     private Label pageTitleLabel = null!;
     private Label pageDescriptionLabel = null!;
@@ -28,6 +31,7 @@ partial class MainForm
         {
             activityState.Changed -= ActivityState_Changed;
             components?.Dispose();
+            DisposeOverlay();
         }
         base.Dispose(disposing);
     }
@@ -44,6 +48,9 @@ partial class MainForm
         historyButton = new Button();
         statisticsButton = new Button();
         settingsButton = new Button();
+        overlayVisibleCheckBox = new CheckBox();
+        overlayTopMostCheckBox = new CheckBox();
+        overlayFeedbackLabel = new Label();
         pageLayout = new TableLayoutPanel();
         pageTitleLabel = new Label();
         pageDescriptionLabel = new Label();
@@ -78,7 +85,7 @@ partial class MainForm
         sidebarLayout.Padding = new Padding(18, 20, 18, 18);
         sidebarLayout.ColumnCount = 1;
         sidebarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        sidebarLayout.RowCount = 7;
+        sidebarLayout.RowCount = 10;
         sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
         sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
         sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
@@ -86,6 +93,9 @@ partial class MainForm
         sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
         sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
         sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+        sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+        sidebarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
         sidebarLayout.Name = "sidebarLayout";
         sidebarLayout.Controls.Add(brandLabel, 0, 0);
         sidebarLayout.Controls.Add(dashboardButton, 0, 1);
@@ -93,6 +103,9 @@ partial class MainForm
         sidebarLayout.Controls.Add(historyButton, 0, 3);
         sidebarLayout.Controls.Add(statisticsButton, 0, 4);
         sidebarLayout.Controls.Add(settingsButton, 0, 5);
+        sidebarLayout.Controls.Add(overlayVisibleCheckBox, 0, 7);
+        sidebarLayout.Controls.Add(overlayTopMostCheckBox, 0, 8);
+        sidebarLayout.Controls.Add(overlayFeedbackLabel, 0, 9);
 
         brandLabel.Dock = DockStyle.Fill;
         brandLabel.Margin = Padding.Empty;
@@ -187,6 +200,27 @@ partial class MainForm
         settingsButton.TextAlign = ContentAlignment.MiddleLeft;
         settingsButton.UseVisualStyleBackColor = false;
         settingsButton.Click += SettingsButton_Click;
+
+        overlayVisibleCheckBox.Dock = DockStyle.Fill;
+        overlayVisibleCheckBox.ForeColor = Color.FromArgb(239, 244, 255);
+        overlayVisibleCheckBox.Margin = new Padding(12, 0, 0, 0);
+        overlayVisibleCheckBox.Name = "overlayVisibleCheckBox";
+        overlayVisibleCheckBox.TabIndex = 5;
+        overlayVisibleCheckBox.Text = "오버레이 표시";
+
+        overlayTopMostCheckBox.Checked = true;
+        overlayTopMostCheckBox.Dock = DockStyle.Fill;
+        overlayTopMostCheckBox.ForeColor = Color.FromArgb(173, 187, 210);
+        overlayTopMostCheckBox.Margin = new Padding(12, 0, 0, 0);
+        overlayTopMostCheckBox.Name = "overlayTopMostCheckBox";
+        overlayTopMostCheckBox.TabIndex = 6;
+        overlayTopMostCheckBox.Text = "오버레이 항상 위에";
+
+        overlayFeedbackLabel.Dock = DockStyle.Fill;
+        overlayFeedbackLabel.ForeColor = Color.FromArgb(255, 174, 180);
+        overlayFeedbackLabel.Margin = new Padding(12, 0, 0, 0);
+        overlayFeedbackLabel.Name = "overlayFeedbackLabel";
+        overlayFeedbackLabel.TextAlign = ContentAlignment.MiddleLeft;
 
         pageLayout.Dock = DockStyle.Fill;
         pageLayout.Margin = Padding.Empty;

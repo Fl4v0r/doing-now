@@ -1,70 +1,73 @@
 # DoingNow
 
-English | [한국어](README.ko.md)
+한국어 | [English](README.en.md)
 
-![Platform Windows](https://img.shields.io/badge/platform-Windows-0078D4)
-![.NET 10 and WinForms](https://img.shields.io/badge/.NET_10-WinForms-512BD4)
+![플랫폼 Windows](https://img.shields.io/badge/platform-Windows-0078D4)
+![.NET 10 및 WinForms](https://img.shields.io/badge/.NET_10-WinForms-512BD4)
 
-DoingNow is a Windows desktop app that shows which program you are using and lets you leave a short status message. It began as a computer science course project and is intended to continue as a personal project. The current app works offline. Server integration and real-time communication between devices are planned for future development.
+DoingNow는 현재 사용 중인 프로그램을 보여주고 짧은 상태 메시지를 남길 수 있는 Windows 데스크톱 앱입니다. 컴퓨터공학 수업 프로젝트로 시작했으며 이후에도 개인 프로젝트로 개발할 예정입니다. 현재 앱은 오프라인에서 동작합니다. 서버 연동과 기기 간 실시간 통신은 추후 개발 예정입니다.
 
-## Features and status
+## 주요 기능과 개발 현황
 
-**Phase 2 is implemented.** Use the dashboard to:
+**Phase 3 구현을 마쳤습니다.** 다음 기능을 사용할 수 있습니다.
 
-- Detect the active program every 2.5 seconds, see how long it has been active, and show an away status after five minutes without input.
-- Choose automatic detection, enter an activity manually, or hide the activity. Automatic detection skips DoingNow itself.
-- Write, edit, or delete a status message of up to 60 characters. Saved messages are restored on restart.
+- 2.5초마다 활성 프로그램을 감지하고 활동 지속 시간을 표시합니다. 5분 동안 입력이 없으면 자리 비움으로 표시합니다.
+- 자동 감지, 수동 입력, 활동 표시 끄기 중 하나를 선택합니다. 자동 감지는 DoingNow 자체를 제외합니다.
+- 최대 60자의 한마디를 작성, 수정, 삭제할 수 있습니다. 저장한 한마디는 재실행 후에도 표시됩니다.
+- 왼쪽 메뉴 아래에서 **오버레이 표시**와 **오버레이 항상 위에**를 설정합니다. 처음 표시할 때는 화면 오른쪽 아래에 열립니다. 제목을 드래그해 옮길 수 있으며, 표시 여부와 위치, 항상 위에 설정은 재실행 후 복원됩니다. 오버레이에는 대시보드와 같은 활동과 한마디가 표시됩니다.
 
-Detection uses process names and input idle time. Window titles, document contents, URLs, and keystrokes are outside the data collected. Messages are stored in `%LOCALAPPDATA%/DoingNow/message.json`.
+활동 감지에는 프로세스 이름과 입력 유휴 시간을 사용합니다. 창 제목, 문서 내용, URL, 키 입력 내용은 수집 범위에서 제외합니다. 한마디와 오버레이 설정은 `%LOCALAPPDATA%/DoingNow/`에 각각 `message.json`과 `overlay.json`으로 저장됩니다.
 
-## Screenshots
+## 실행 화면
 
-Windows screenshots will be added to [docs/screenshots](docs/screenshots) after the app has been run and verified on Windows.
+Windows에서 앱을 실행하고 검증한 후 실제 스크린샷을 [docs/screenshots](docs/screenshots)에 추가합니다.
 
-## Requirements and setup
+## 시스템 요구사항 및 설치
 
-The project uses C#, .NET 10, Windows Forms, Win32 APIs, and local JSON. To build from source, use Windows 11, the .NET 10 SDK, and Visual Studio 2026 with the **.NET desktop development** workload.
+C#, .NET 10, Windows Forms, Win32 API, 로컬 JSON을 사용합니다. 소스에서 빌드하려면 Windows 11, .NET 10 SDK, **.NET 데스크톱 개발** 워크로드를 설치한 Visual Studio 2026이 필요합니다.
 
-1. Clone this repository and open `DoingNow.sln`.
-2. Set `DoingNow` as the startup project.
-3. Press `F5` to run with debugging or `Ctrl+F5` to run without debugging.
+1. 저장소를 복제하고 `DoingNow.sln`을 엽니다.
+2. `DoingNow`를 시작 프로젝트로 지정합니다.
+3. 디버깅 실행은 `F5`, 디버깅 없이 실행하려면 `Ctrl+F5`를 누릅니다.
 
-From a Windows terminal at the repository root:
+Windows 터미널에서 저장소 루트로 이동해 다음 명령을 실행할 수도 있습니다.
 
 ```shell
 dotnet build DoingNow.sln
 dotnet run --project DoingNow/DoingNow.csproj
 ```
 
-Running a framework-dependent build on another Windows PC requires the .NET 10 Desktop Runtime. The solution and Windows x64 project have been cross-built on Apple Silicon macOS. Actual Win32 detection, screen scaling, and the Visual Studio designer still need verification on Windows. See [PROGRESS.md](PROGRESS.md) for verification details.
+런타임이 포함되지 않은 빌드를 다른 Windows PC에서 실행하려면 .NET 10 Desktop Runtime이 필요합니다. Apple Silicon macOS에서 솔루션과 Windows x64 프로젝트를 교차 빌드했습니다. 실제 Win32 감지, 오버레이 포커스와 다중 모니터 동작, 화면 배율, Visual Studio 디자이너 동작은 Windows에서 확인해야 합니다. 자세한 검증 내역은 [PROGRESS.md](PROGRESS.md)에 있습니다.
 
-## Project layout
+## 프로젝트 구조
 
-| Path | Purpose |
+| 경로 | 역할 |
 | --- | --- |
-| `DoingNow.sln` | Visual Studio solution |
-| `DoingNow/Forms/` | Main window and navigation |
-| `DoingNow/Controls/` | Dashboard controls |
-| `DoingNow/Models/` | Activity mode model |
-| `DoingNow/Services/` | Activity detection, state, and local message storage |
-| `docs/screenshots/` | Location for verified Windows screenshots |
-| `PROGRESS.md` | Phase and verification log |
+| `DoingNow.sln` | Visual Studio 솔루션 |
+| `DoingNow/Forms/` | 메인 창, 메뉴 이동과 오버레이 |
+| `DoingNow/Controls/` | 대시보드 컨트롤 |
+| `DoingNow/Models/` | 활동 표시 모드와 오버레이 설정 모델 |
+| `DoingNow/Services/` | 활동 감지, 상태 관리, 로컬 JSON 저장 |
+| `DoingNow/Utilities/` | 공통 표시 문구와 오버레이 위치 계산 |
+| `docs/screenshots/` | 검증된 Windows 스크린샷 위치 |
+| `PROGRESS.md` | 단계별 개발 및 검증 기록 |
 
-## Roadmap
+## 로드맵
 
-| Phase | Scope | Status |
+| Phase | 범위 | 상태 |
 | --- | --- | --- |
-| 1–2 | WinForms dashboard, activity detection, manual activity, and status messages | Implemented |
-| 3 | Desktop overlay and shared activity state | Planned |
-| 4 | Local groups and simulated member data | Planned |
-| 5 | Activity history, statistics, and local storage | Planned |
-| 6 | Settings, system tray, and UI polish | Planned |
-| 7 | Windows verification and course submission | Planned |
+| 1–2 | WinForms 대시보드, 활동 감지, 수동 상태, 한마디 | 구현 완료 |
+| 3 | 데스크톱 오버레이 및 활동 상태 공유 | 구현 완료 |
+| 4 | 로컬 그룹 및 테스트 구성원 데이터 | 예정 |
+| 5 | 활동 기록, 통계 및 로컬 저장 | 예정 |
+| 6 | 설정, 시스템 트레이 및 UI 개선 | 예정 |
+| 7 | Windows 실행 검증 및 기말평가 제출 | 예정 |
 
-The original Electron implementation is preserved on the [`legacy` branch](https://github.com/Fl4v0r/doing-now/tree/legacy). The `main` branch is the Windows Forms implementation.
+기존 Electron 구현은 [`legacy` 브랜치](https://github.com/Fl4v0r/doing-now/tree/legacy)에 보존합니다. `main` 브랜치에서는 Windows Forms 구현을 개발합니다.
 
-## References and dependencies
+## 참고 자료 및 의존성
 
-- [Windows Forms overview](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/overview/) and [Visual Studio and .NET compatibility](https://learn.microsoft.com/en-us/dotnet/core/install/windows)
-- Win32 documentation for [foreground windows](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getforegroundwindow), [window process IDs](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowthreadprocessid), and [idle input](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getlastinputinfo)
-- The referenced [.NET runtime](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT) and [Windows Forms](https://github.com/dotnet/winforms/blob/main/LICENSE.TXT) projects use the MIT license. This implementation has no third-party NuGet packages or copied external source code.
+- [Windows Forms 개요](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/overview/) 및 [Visual Studio와 .NET 호환성](https://learn.microsoft.com/en-us/dotnet/core/install/windows)
+- Win32 문서의 [활성 창](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getforegroundwindow), [창의 프로세스 ID](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowthreadprocessid), [입력 유휴 시간](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getlastinputinfo)
+- WinForms의 [활성화 없이 창 표시](https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.form.showwithoutactivation)
+- 참조하는 [.NET 런타임](https://github.com/dotnet/runtime/blob/main/LICENSE.TXT)과 [Windows Forms](https://github.com/dotnet/winforms/blob/main/LICENSE.TXT)의 라이선스는 MIT입니다. 외부 NuGet 패키지나 외부에서 복사한 소스 코드는 사용하지 않았습니다.

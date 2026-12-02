@@ -20,6 +20,7 @@
 *.pubxml.user
 [Uu]ser[Dd]ata/
 message.json
+overlay.json
 /submission/
 
 # OS metadata
