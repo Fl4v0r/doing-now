@@ -11,18 +11,20 @@ public partial class GroupEditDialog : Form
         InitializeComponent();
     }
 
-    internal void EditName(IWin32Window owner, string title, string initialName, Func<string, string?> saveGroup)
+    internal DialogResult EditName(IWin32Window owner, string title, string initialName, Func<string, string?> saveName,
+        string fieldName = "그룹 이름")
     {
         Text = title;
-        nameLabel.Text = "그룹 이름";
+        nameLabel.Text = fieldName;
+        nameTextBox.AccessibleName = fieldName;
         nameTextBox.Text = initialName;
         activityLabel.Visible = activityTextBox.Visible = false;
         messageLabel.Visible = messageTextBox.Visible = false;
         editorLayout.RowStyles[1].Height = 0;
         editorLayout.RowStyles[2].Height = 0;
         ClientSize = new Size(ClientSize.Width, ClientSize.Height - 84);
-        save = (name, _, _) => saveGroup(name);
-        ShowDialog(owner);
+        save = (name, _, _) => saveName(name);
+        return ShowDialog(owner);
     }
 
     internal void EditMember(IWin32Window owner, GroupMember? member, Func<string, string, string, string?> saveMember)

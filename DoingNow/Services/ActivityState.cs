@@ -35,6 +35,15 @@ internal sealed class ActivityState
     public string Message { get; private set; } = string.Empty;
     public TimeSpan Elapsed => activityClock.Elapsed;
 
+    public void Reset()
+    {
+        manualActivity = null;
+        processName = null;
+        Mode = ActivityMode.Automatic;
+        Message = string.Empty;
+        SetActivity(null, false);
+    }
+
     public void SetMode(ActivityMode mode)
     {
         if (Mode == mode)

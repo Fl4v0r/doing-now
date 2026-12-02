@@ -23,6 +23,7 @@ message.json
 overlay.json
 groups.json
 activity-history.json
+app-settings.json
 /submission/
 
 # OS metadata

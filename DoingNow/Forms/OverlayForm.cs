@@ -52,6 +52,16 @@ public partial class OverlayForm : Form
         }
     }
 
+    internal void MoveToDefaultPosition()
+    {
+        MoveInside(Screen.PrimaryScreen ?? Screen.FromPoint(Point.Empty), null);
+    }
+
+    internal void ShowOwnName(string nickname)
+    {
+        headerLabel.Text = nickname.Length == 0 ? "DoingNow" : $"DoingNow · {nickname}";
+    }
+
     internal void ShowState(ActivityState state)
     {
         activityLabel.Text = ActivityDisplayText.ForActivity(state);

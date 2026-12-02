@@ -28,24 +28,21 @@ public partial class MainForm : Form
         activityReportView.ReportDateChanged += ActivityReportView_ReportDateChanged;
         activityReportView.DeleteRequested += ActivityReportView_DeleteRequested;
         activityState.Changed += ActivityState_Changed;
+        WireSettingsControls();
     }
 
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        activityState.SetMessage(messageStorage.Load());
-        dashboardView.MessageDraft = activityState.Message;
-        activityHistory = new ActivityHistoryService(
-            new LocalStorageService(Path.Combine(DataDirectory, "activity-history.json")), TimeZoneInfo.Local);
-        groupService = new GroupService(new LocalStorageService(Path.Combine(DataDirectory, "groups.json")));
-        groupsView.Bind(groupService);
-        groupsView.ShowOwnState(activityState);
-        groupService.Changed += GroupService_Changed;
-        overlayPreferences = overlayStorage.Load<OverlayPreferences>() ?? new OverlayPreferences();
-        overlayVisibleCheckBox.Checked = overlayPreferences.Visible;
-        overlayTopMostCheckBox.Checked = overlayPreferences.TopMost;
-        overlayVisibleCheckBox.CheckedChanged += OverlayPreferences_Changed;
-        overlayTopMostCheckBox.CheckedChanged += OverlayPreferences_Changed;
+        LoadLocalData();
+        if (!EnsureNickname())
+        {
+            ExitApplication();
+            return;
+        }
+
+        trayIcon.Icon = SystemIcons.Application;
+        trayIcon.Visible = true;
         ApplyOverlayPreferences();
         RefreshActivity();
         activityTimer.Start();
@@ -54,11 +51,35 @@ public partial class MainForm : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
-        if (!e.Cancel && activityHistory is not null && !activityHistory.Finish(DateTimeOffset.UtcNow) &&
+        if (e.Cancel)
+        {
+            exitRequested = false;
+            return;
+        }
+
+        if (!exitRequested && trayIcon.Visible && e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = true;
+            Hide();
+            return;
+        }
+
+        if (activityHistory is not null && !activityHistory.Finish(DateTimeOffset.UtcNow) &&
             e.CloseReason == CloseReason.UserClosing)
         {
+            ShowMainWindow();
             e.Cancel = MessageBox.Show(this, "활동 기록을 저장하지 못했습니다. 종료하시겠습니까?", "활동 기록",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+        }
+
+        if (e.Cancel)
+        {
+            exitRequested = false;
+        }
+        else
+        {
+            activityTimer.Stop();
+            trayIcon.Visible = false;
         }
     }
 
@@ -154,17 +175,6 @@ public partial class MainForm : Form
         }
     }
 
-    private void OverlayPreferences_Changed(object? sender, EventArgs e)
-    {
-        overlayPreferences = overlayPreferences with
-        {
-            Visible = overlayVisibleCheckBox.Checked,
-            TopMost = overlayTopMostCheckBox.Checked
-        };
-        ApplyOverlayPreferences();
-        SaveOverlayPreferences();
-    }
-
     private void ApplyOverlayPreferences()
     {
         if (!overlayPreferences.Visible)
@@ -180,6 +190,7 @@ public partial class MainForm : Form
         }
 
         overlay.TopMost = overlayPreferences.TopMost;
+        overlay.ShowOwnName(appSettings.Nickname);
         overlay.ShowState(activityState);
         overlay.ShowGroup(groupService?.SelectedGroup);
         if (!overlay.Visible)
@@ -193,19 +204,11 @@ public partial class MainForm : Form
 
     private void Overlay_PositionCommitted(object? sender, EventArgs e)
     {
-        SaveOverlayPreferences();
-    }
-
-    private void SaveOverlayPreferences()
-    {
         if (overlay is not null)
         {
             overlayPreferences = overlayPreferences with { X = overlay.Left, Y = overlay.Top };
+            SaveOverlayPreferences();
         }
-
-        overlayFeedbackLabel.Text = overlayStorage.TrySave(overlayPreferences)
-            ? string.Empty
-            : "오버레이 설정 저장 실패";
     }
 
     private void DisposeOverlay()
@@ -220,8 +223,7 @@ public partial class MainForm : Form
 
     private void DashboardView_ModeChanged(object? sender, EventArgs e)
     {
-        activityState.SetMode(dashboardView.SelectedMode);
-        RefreshActivity();
+        ChangeActivityMode(dashboardView.SelectedMode);
     }
 
     private void DashboardView_ManualActivitySubmitted(object? sender, EventArgs e)
@@ -289,11 +291,10 @@ public partial class MainForm : Form
 
     private void SettingsButton_Click(object? sender, EventArgs e)
     {
-        ShowPage(settingsButton, "프로필, 오버레이, 데이터 설정을 관리하는 화면입니다.",
-            "설정 기능은 Phase 6에서 추가됩니다.");
+        ShowPage(settingsButton, "프로필, 활동 표시 방식, 오버레이와 로컬 데이터를 관리합니다.");
     }
 
-    private void ShowPage(Button selectedButton, string description, string? notice = null)
+    private void ShowPage(Button selectedButton, string description)
     {
         foreach (Control control in sidebarLayout.Controls)
         {
@@ -310,12 +311,11 @@ public partial class MainForm : Form
 
         pageTitleLabel.Text = selectedButton.Text;
         pageDescriptionLabel.Text = description;
-        sectionNoticeLabel.Text = notice ?? string.Empty;
         dashboardView.Visible = selectedButton == dashboardButton;
         groupsView.Visible = selectedButton == groupsButton;
         showingStatistics = selectedButton == statisticsButton;
         activityReportView.Visible = selectedButton == historyButton || showingStatistics;
-        sectionNoticePanel.Visible = notice is not null;
+        settingsView.Visible = selectedButton == settingsButton;
         RefreshReports(DateTimeOffset.UtcNow);
     }
 }

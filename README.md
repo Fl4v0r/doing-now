@@ -9,7 +9,7 @@ DoingNow는 현재 사용 중인 프로그램을 보여주고 짧은 상태 메�
 
 ## 주요 기능과 개발 현황
 
-**Phase 5 구현을 마쳤습니다.** 다음 기능을 사용할 수 있습니다.
+**Phase 6 구현을 마쳤습니다.** 다음 기능을 사용할 수 있습니다.
 
 - 2.5초마다 활성 프로그램을 감지하고 활동 지속 시간을 표시합니다. 5분 동안 입력이 없으면 자리 비움으로 표시합니다.
 - 자동 감지, 수동 입력, 활동 표시 끄기 중 하나를 선택합니다. 자동 감지는 DoingNow 자체를 제외합니다.
@@ -18,8 +18,10 @@ DoingNow는 현재 사용 중인 프로그램을 보여주고 짧은 상태 메�
 - **그룹** 메뉴에서 로컬 그룹을 만들고, 이름을 바꾸고, 삭제하거나 선택할 수 있습니다. 테스트 구성원의 이름, 활동, 한마디를 편집하면 선택한 그룹의 목록과 오버레이에 반영됩니다. 그룹 화면의 **내 상태**는 대시보드와 연동됩니다. 예시 그룹 두 개에 편집 가능한 테스트 데이터를 제공합니다.
 - **활동 기록**에서 날짜별 프로그램 사용 시작·종료 시각과 지속 시간을 확인하고 해당 날짜의 기록을 삭제합니다. 자동 감지에서 확인한 프로그램만 기록하며 자리 비움과 표시 끄기 시간은 제외합니다.
 - **통계**에서 날짜별 또는 전체 기간의 프로그램별 누적 시간을 그래프로 확인합니다. 대시보드는 오늘 총 활동 시간과 가장 많이 사용한 프로그램을 표시합니다.
+- 첫 실행에 닉네임을 설정합니다. **설정**에서 닉네임과 활동 표시 방식을 변경하고, 오버레이 표시 여부와 항상 위에 설정을 바꾸거나 기본 위치로 되돌릴 수 있습니다. 로컬 데이터를 초기화하면 첫 실행 상태로 돌아갑니다.
+- 메인 창을 닫으면 Windows 알림 영역에서 계속 실행합니다. 트레이 아이콘을 두 번 클릭하거나 **메인 화면 열기**를 선택해 다시 열 수 있습니다. **완전 종료**는 활동 기록 저장을 마치고 앱을 종료합니다.
 
-활동 감지에는 프로세스 이름과 입력 유휴 시간을 사용합니다. 창 제목, 문서 내용, URL, 키 입력 내용은 수집 범위에서 제외합니다. 한마디, 오버레이 설정, 그룹 및 선택 정보, 사용 기록은 `%LOCALAPPDATA%/DoingNow/`에 각각 `message.json`, `overlay.json`, `groups.json`, `activity-history.json`으로 저장됩니다.
+활동 감지에는 프로세스 이름과 입력 유휴 시간을 사용합니다. 창 제목, 문서 내용, URL, 키 입력 내용은 수집 범위에서 제외합니다. 닉네임과 활동 표시 방식, 한마디, 오버레이 설정, 그룹 및 선택 정보, 사용 기록은 `%LOCALAPPDATA%/DoingNow/`에 각각 `app-settings.json`, `message.json`, `overlay.json`, `groups.json`, `activity-history.json`으로 저장됩니다.
 
 ## 실행 화면
 
@@ -40,7 +42,7 @@ dotnet build DoingNow.sln
 dotnet run --project DoingNow/DoingNow.csproj
 ```
 
-런타임이 포함되지 않은 빌드를 다른 Windows PC에서 실행하려면 .NET 10 Desktop Runtime이 필요합니다. Apple Silicon macOS에서 솔루션과 Windows x64 프로젝트를 교차 빌드했습니다. 실제 Win32 감지, 그룹 화면 조작과 오버레이 동기화, 오버레이 포커스와 다중 모니터 동작, 화면 배율 및 Visual Studio 디자이너는 Windows에서 확인해야 합니다. 자세한 검증 내역은 [PROGRESS.md](PROGRESS.md)에 있습니다.
+런타임이 포함되지 않은 빌드를 다른 Windows PC에서 실행하려면 .NET 10 Desktop Runtime이 필요합니다. Apple Silicon macOS에서 솔루션과 Windows x64 프로젝트를 교차 빌드했습니다. 실제 Win32 감지, 오버레이 포커스와 다중 모니터 동작, 그룹·기록·통계 화면, 닉네임과 설정 복원, 시스템 트레이 및 Visual Studio 디자이너는 Windows에서 확인해야 합니다. 자세한 검증 내역은 [PROGRESS.md](PROGRESS.md)에 있습니다.
 
 ## 프로젝트 구조
 
@@ -48,9 +50,9 @@ dotnet run --project DoingNow/DoingNow.csproj
 | --- | --- |
 | `DoingNow.sln` | Visual Studio 솔루션 |
 | `DoingNow/Forms/` | 메인 창, 메뉴 이동, 오버레이와 그룹 편집 대화 상자 |
-| `DoingNow/Controls/` | 대시보드, 그룹, 활동 기록과 통계 화면 |
-| `DoingNow/Models/` | 활동 표시 모드, 오버레이 설정, 그룹과 구성원, 활동 기록 모델 |
-| `DoingNow/Services/` | 활동 감지, 상태와 그룹 관리, 기록 및 통계 집계, 로컬 JSON 저장 |
+| `DoingNow/Controls/` | 대시보드, 그룹, 활동 기록, 통계와 설정 화면 |
+| `DoingNow/Models/` | 활동 표시 모드, 앱과 오버레이 설정, 그룹과 구성원, 활동 기록 모델 |
+| `DoingNow/Services/` | 활동 감지, 상태와 그룹 관리, 기록 및 통계 집계, 로컬 저장과 초기화 |
 | `DoingNow/Utilities/` | 공통 표시 문구와 오버레이 위치 계산 |
 | `docs/screenshots/` | 검증된 Windows 스크린샷 위치 |
 | `PROGRESS.md` | 단계별 개발 및 검증 기록 |
@@ -63,7 +65,7 @@ dotnet run --project DoingNow/DoingNow.csproj
 | 3 | 데스크톱 오버레이 및 활동 상태 공유 | 구현 완료 |
 | 4 | 로컬 그룹 및 테스트 구성원 데이터 | 구현 완료 |
 | 5 | 활동 기록, 통계 및 로컬 저장 | 구현 완료 |
-| 6 | 설정, 시스템 트레이 및 UI 개선 | 예정 |
+| 6 | 설정, 시스템 트레이 및 UI 개선 | 구현 완료 |
 | 7 | Windows 실행 검증 및 기말평가 제출 | 예정 |
 
 기존 Electron 구현은 [`legacy` 브랜치](https://github.com/Fl4v0r/doing-now/tree/legacy)에 보존합니다. `main` 브랜치에서는 Windows Forms 구현을 개발합니다.

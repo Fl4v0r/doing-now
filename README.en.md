@@ -9,7 +9,7 @@ DoingNow is a Windows desktop app that shows which program you are using and let
 
 ## Features and status
 
-**Phase 5 is implemented.** You can:
+**Phase 6 is implemented.** You can:
 
 - Detect the active program every 2.5 seconds, see how long it has been active, and show an away status after five minutes without input.
 - Choose automatic detection, enter an activity manually, or hide the activity. Automatic detection skips DoingNow itself.
@@ -18,8 +18,10 @@ DoingNow is a Windows desktop app that shows which program you are using and let
 - Open **Groups** to create, rename, delete, or select a local group. Edit test members' names, activities, and messages to update the selected group's list and overlay. Your own row follows the dashboard. Two example groups contain editable test data.
 - Open **Activity History** to see program start and end times and durations for a selected date, or delete that day's records. History records programs identified by automatic detection and excludes time away or with activity hidden.
 - Open **Statistics** for a chart of cumulative time per program for a day or for all time. The dashboard shows today's total activity time and most-used program.
+- Choose a nickname on first launch. In **Settings**, you can change your nickname and activity mode, control overlay visibility and always-on-top, and restore its default position. A local data reset returns the app to its first-launch state.
+- Closing the main window keeps DoingNow running in the Windows notification area. Double-click the tray icon or choose **Open main window** to reopen it. Choose **Exit** to save activity history and quit.
 
-Detection uses process names and input idle time. Window titles, document contents, URLs, and keystrokes are outside the data collected. Messages, overlay settings, groups with their selection, and activity records are stored in `%LOCALAPPDATA%/DoingNow/` as `message.json`, `overlay.json`, `groups.json`, and `activity-history.json`, respectively.
+Detection uses process names and input idle time. Window titles, document contents, URLs, and keystrokes are outside the data collected. The nickname and activity mode, message, overlay settings, groups with their selection, and activity records are stored in `%LOCALAPPDATA%/DoingNow/` as `app-settings.json`, `message.json`, `overlay.json`, `groups.json`, and `activity-history.json`, respectively.
 
 ## Screenshots
 
@@ -40,7 +42,7 @@ dotnet build DoingNow.sln
 dotnet run --project DoingNow/DoingNow.csproj
 ```
 
-Running a framework-dependent build on another Windows PC requires the .NET 10 Desktop Runtime. The solution and Windows x64 project have been cross-built on Apple Silicon macOS. Actual Win32 detection, group controls and overlay synchronization, overlay focus and multi-monitor behavior, screen scaling, and the Visual Studio designer still need verification on Windows. See [PROGRESS.md](PROGRESS.md) for verification details.
+Running a framework-dependent build on another Windows PC requires the .NET 10 Desktop Runtime. The solution and Windows x64 project have been cross-built on Apple Silicon macOS. Actual Win32 detection, overlay focus and multi-monitor behavior, group, history and statistics screens, nickname and settings restoration, the system tray, and the Visual Studio designer still need verification on Windows. See [PROGRESS.md](PROGRESS.md) for verification details.
 
 ## Project layout
 
@@ -48,9 +50,9 @@ Running a framework-dependent build on another Windows PC requires the .NET 10 D
 | --- | --- |
 | `DoingNow.sln` | Visual Studio solution |
 | `DoingNow/Forms/` | Main window, navigation, overlay, and group editor dialogs |
-| `DoingNow/Controls/` | Dashboard, groups, activity history, and statistics views |
-| `DoingNow/Models/` | Activity mode, overlay settings, group, member, and activity record models |
-| `DoingNow/Services/` | Activity detection, state and group management, history and statistics, and local JSON storage |
+| `DoingNow/Controls/` | Dashboard, groups, activity history, statistics, and settings views |
+| `DoingNow/Models/` | Activity mode, app and overlay settings, group, member, and activity record models |
+| `DoingNow/Services/` | Activity detection, state and group management, history and statistics, and local storage and reset |
 | `DoingNow/Utilities/` | Shared display text and overlay placement |
 | `docs/screenshots/` | Location for verified Windows screenshots |
 | `PROGRESS.md` | Phase and verification log |
@@ -63,7 +65,7 @@ Running a framework-dependent build on another Windows PC requires the .NET 10 D
 | 3 | Desktop overlay and shared activity state | Implemented |
 | 4 | Local groups and simulated member data | Implemented |
 | 5 | Activity history, statistics, and local storage | Implemented |
-| 6 | Settings, system tray, and UI polish | Planned |
+| 6 | Settings, system tray, and UI polish | Implemented |
 | 7 | Windows verification and course submission | Planned |
 
 The original Electron implementation is preserved on the [`legacy` branch](https://github.com/Fl4v0r/doing-now/tree/legacy). The `main` branch is the Windows Forms implementation.

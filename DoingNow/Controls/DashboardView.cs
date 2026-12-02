@@ -27,6 +27,16 @@ public partial class DashboardView : UserControl
 
     internal string ManualActivityText => manualActivityTextBox.Text.Trim();
 
+    internal void SetMode(ActivityMode mode)
+    {
+        modeComboBox.SelectedIndex = (int)mode;
+    }
+
+    internal void ClearManualActivity()
+    {
+        manualActivityTextBox.Clear();
+    }
+
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal string MessageDraft
     {

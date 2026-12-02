@@ -11,6 +11,7 @@ public partial class GroupsView : UserControl
     private Group? displayedGroup;
     private ListViewItem? ownRow;
     private bool refreshing;
+    private string ownName = "나";
     private string ownActivity = "감지 대기 중";
     private string ownMessage = "등록된 한마디 없음";
 
@@ -55,7 +56,7 @@ public partial class GroupsView : UserControl
                 ownRow = null;
                 if (nextGroup is not null)
                 {
-                    ownRow = new ListViewItem(new[] { "나", "내 상태", ownActivity, ownMessage })
+                    ownRow = new ListViewItem(new[] { ownName, "내 상태", ownActivity, ownMessage })
                     {
                         ForeColor = Color.FromArgb(156, 183, 255)
                     };
@@ -97,6 +98,15 @@ public partial class GroupsView : UserControl
         {
             ownRow.SubItems[2].Text = ownActivity;
             ownRow.SubItems[3].Text = ownMessage;
+        }
+    }
+
+    internal void ShowOwnName(string nickname)
+    {
+        ownName = nickname.Length == 0 ? "나" : nickname;
+        if (ownRow is not null)
+        {
+            ownRow.Text = ownName;
         }
     }
 

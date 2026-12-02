@@ -43,11 +43,13 @@ partial class OverlayForm
         headerLabel.Dock = DockStyle.Fill;
         headerLabel.Margin = Padding.Empty;
         headerLabel.Cursor = Cursors.SizeAll;
+        headerLabel.AutoEllipsis = true;
         headerLabel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         headerLabel.ForeColor = Color.FromArgb(156, 183, 255);
         headerLabel.Name = "headerLabel";
         headerLabel.Text = "DoingNow";
         headerLabel.TextAlign = ContentAlignment.MiddleLeft;
+        headerLabel.UseMnemonic = false;
         headerLabel.MouseDown += HeaderLabel_MouseDown;
         headerLabel.MouseMove += HeaderLabel_MouseMove;
         headerLabel.MouseUp += HeaderLabel_MouseUp;

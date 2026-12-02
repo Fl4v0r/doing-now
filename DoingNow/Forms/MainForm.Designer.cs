@@ -24,8 +24,11 @@ partial class MainForm
     private DashboardView dashboardView = null!;
     private GroupsView groupsView = null!;
     private ActivityReportView activityReportView = null!;
-    private Panel sectionNoticePanel = null!;
-    private Label sectionNoticeLabel = null!;
+    private SettingsView settingsView = null!;
+    private NotifyIcon trayIcon = null!;
+    private ContextMenuStrip trayMenu = null!;
+    private ToolStripMenuItem trayShowItem = null!;
+    private ToolStripMenuItem trayExitItem = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -43,6 +46,10 @@ partial class MainForm
     {
         components = new System.ComponentModel.Container();
         activityTimer = new System.Windows.Forms.Timer(components);
+        trayIcon = new NotifyIcon(components);
+        trayMenu = new ContextMenuStrip(components);
+        trayShowItem = new ToolStripMenuItem();
+        trayExitItem = new ToolStripMenuItem();
         windowLayout = new TableLayoutPanel();
         sidebarLayout = new TableLayoutPanel();
         brandLabel = new Label();
@@ -61,18 +68,30 @@ partial class MainForm
         dashboardView = new DashboardView();
         groupsView = new GroupsView();
         activityReportView = new ActivityReportView();
-        sectionNoticePanel = new Panel();
-        sectionNoticeLabel = new Label();
+        settingsView = new SettingsView();
 
         windowLayout.SuspendLayout();
         sidebarLayout.SuspendLayout();
         pageLayout.SuspendLayout();
         contentHost.SuspendLayout();
-        sectionNoticePanel.SuspendLayout();
+        trayMenu.SuspendLayout();
         SuspendLayout();
 
         activityTimer.Interval = 2500;
         activityTimer.Tick += ActivityTimer_Tick;
+
+        trayIcon.ContextMenuStrip = trayMenu;
+        trayIcon.Text = "DoingNow";
+        trayIcon.DoubleClick += TrayIcon_DoubleClick;
+
+        trayMenu.Items.AddRange(new ToolStripItem[] { trayShowItem, trayExitItem });
+        trayMenu.Name = "trayMenu";
+        trayShowItem.Name = "trayShowItem";
+        trayShowItem.Text = "메인 화면 열기";
+        trayShowItem.Click += TrayShowItem_Click;
+        trayExitItem.Name = "trayExitItem";
+        trayExitItem.Text = "완전 종료";
+        trayExitItem.Click += TrayExitItem_Click;
 
         windowLayout.ColumnCount = 2;
         windowLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 222F));
@@ -263,7 +282,7 @@ partial class MainForm
         contentHost.Controls.Add(dashboardView);
         contentHost.Controls.Add(groupsView);
         contentHost.Controls.Add(activityReportView);
-        contentHost.Controls.Add(sectionNoticePanel);
+        contentHost.Controls.Add(settingsView);
 
         dashboardView.Dock = DockStyle.Fill;
         dashboardView.Name = "dashboardView";
@@ -279,18 +298,10 @@ partial class MainForm
         activityReportView.TabStop = false;
         activityReportView.Visible = false;
 
-        sectionNoticePanel.BackColor = Color.FromArgb(27, 38, 57);
-        sectionNoticePanel.Dock = DockStyle.Top;
-        sectionNoticePanel.Height = 92;
-        sectionNoticePanel.Padding = new Padding(22, 14, 22, 14);
-        sectionNoticePanel.Name = "sectionNoticePanel";
-        sectionNoticePanel.Visible = false;
-        sectionNoticePanel.Controls.Add(sectionNoticeLabel);
-
-        sectionNoticeLabel.Dock = DockStyle.Fill;
-        sectionNoticeLabel.ForeColor = Color.FromArgb(173, 187, 210);
-        sectionNoticeLabel.Name = "sectionNoticeLabel";
-        sectionNoticeLabel.TextAlign = ContentAlignment.MiddleLeft;
+        settingsView.Dock = DockStyle.Fill;
+        settingsView.Name = "settingsView";
+        settingsView.TabStop = false;
+        settingsView.Visible = false;
 
         AutoScaleDimensions = new SizeF(96F, 96F);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -303,7 +314,7 @@ partial class MainForm
         Text = "DoingNow";
         Controls.Add(windowLayout);
 
-        sectionNoticePanel.ResumeLayout(false);
+        trayMenu.ResumeLayout(false);
         contentHost.ResumeLayout(false);
         pageLayout.ResumeLayout(false);
         sidebarLayout.ResumeLayout(false);
