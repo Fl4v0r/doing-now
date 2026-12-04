@@ -5,7 +5,7 @@
 ![플랫폼 Windows](https://img.shields.io/badge/platform-Windows-0078D4)
 ![.NET 10 및 WinForms](https://img.shields.io/badge/.NET_10-WinForms-512BD4)
 
-DoingNow는 현재 사용 중인 프로그램을 보여주고 짧은 상태 메시지를 남길 수 있는 Windows 데스크톱 앱입니다. 컴퓨터공학 수업 프로젝트로 시작했으며 이후에도 개인 프로젝트로 개발할 예정입니다. 현재 앱은 오프라인에서 동작합니다. 서버 연동과 기기 간 실시간 통신은 추후 개발 예정입니다.
+DoingNow는 현재 사용 중인 프로그램을 보여주고 짧은 상태 메시지를 남길 수 있는 Windows 데스크톱 앱입니다. 현재 앱은 오프라인에서 동작합니다. 서버 연동과 기기 간 실시간 통신은 추후 개발 예정입니다.
 
 ## 주요 기능과 개발 현황
 
